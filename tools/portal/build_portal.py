@@ -8,6 +8,7 @@ demonstrator engines, and writes the synthetic GitHub Pages portal.
 from __future__ import annotations
 
 import html
+import hashlib
 import json
 import os
 import re
@@ -109,6 +110,10 @@ def page_shell(title, breadcrumb, body, depth=0, active="", extra_head="", extra
 def write_page(rel, title, breadcrumb, body, depth=0, active="", extra_head="", extra_body=""):
     path = OUT / rel
     path.parent.mkdir(parents=True, exist_ok=True)
+    if 'class="mermaid-source"' in body:
+        asset = rel_asset(depth)
+        extra_body += ('<script defer src="%smermaid.min.js"></script>'
+                       '<script defer src="%smermaid-renderer.js"></script>') % (asset, asset)
     path.write_text(page_shell(title, breadcrumb, body, depth, active, extra_head, extra_body), encoding="utf-8")
 
 
@@ -162,6 +167,17 @@ def code_refs(ids):
     return " ".join(links)
 
 
+def mermaid_block(source):
+    digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
+    return ('<figure class="mermaid-diagram" data-source-sha256="%s">'
+            '<template class="mermaid-source">%s</template>'
+            '<div class="mermaid-viewport" tabindex="0" role="region" aria-label="Scrollable architecture diagram"><div class="mermaid-output" role="img" '
+            'aria-label="Architecture diagram"></div></div>'
+            '<figcaption><span class="mermaid-status" role="status">Rendering diagram...</span> '
+            'Scroll horizontally to view wide diagrams.</figcaption>'
+            '<noscript>JavaScript is required to render this diagram.</noscript></figure>') % (digest, esc(source))
+
+
 def markdown_to_html(text):
     """Small source rendering for the existing Markdown artefacts."""
     lines = text.replace("\r\n", "\n").split("\n")
@@ -169,6 +185,9 @@ def markdown_to_html(text):
     in_list = False
     in_table = False
     table_headers = []
+    fence = None
+    fence_language = ""
+    fence_lines = []
 
     def close():
         nonlocal in_list
@@ -178,6 +197,26 @@ def markdown_to_html(text):
 
     for line in lines:
         stripped = line.strip()
+        if fence:
+            if re.match(r"^%s{%d,}\s*$" % (re.escape(fence[0]), len(fence)), stripped):
+                source = "\n".join(fence_lines)
+                if fence_language.lower() == "mermaid":
+                    out.append(mermaid_block(source))
+                else:
+                    out.append("<pre><code>%s</code></pre>" % esc(source))
+                fence = None
+                fence_lines = []
+            else:
+                fence_lines.append(line)
+            continue
+        opening = re.match(r"^(`{3,}|~{3,})\s*([^\s`]*)\s*$", stripped)
+        if opening:
+            close()
+            if in_table:
+                out.append("</tbody></table></div>")
+                in_table = False
+            fence, fence_language = opening.groups()
+            continue
         if not stripped:
             close()
             continue
@@ -301,10 +340,36 @@ def markdown_to_html(text):
             text_line = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text_line)
             text_line = re.sub(r"`([^`]+)`", r"<code>\1</code>", text_line)
             out.append("<p>%s</p>" % text_line)
+    if fence:
+        raise ValueError("Unclosed Markdown code fence")
     close()
     if in_table:
         out.append("</tbody></table></div>")
     return "".join(out)
+
+
+def model_mermaid_diagrams(text):
+    """Render the canonical model Markdown's titled Mermaid blocks."""
+    heading = ""
+    diagrams = []
+    lines = text.replace("\r\n", "\n").split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if re.match(r"^#{1,6}\s+", line):
+            heading = re.sub(r"^#{1,6}\s+", "", line)
+        if re.match(r"^```mermaid\s*$", line):
+            block = [line]
+            i += 1
+            while i < len(lines) and not re.match(r"^```\s*$", lines[i]):
+                block.append(lines[i])
+                i += 1
+            if i == len(lines):
+                raise ValueError("Unclosed Mermaid block in model Markdown")
+            block.append(lines[i])
+            diagrams.append("<h3>%s</h3>%s" % (esc(heading), markdown_to_html("\n".join(block))))
+        i += 1
+    return "".join(diagrams)
 
 
 def svg_diagram(title, nodes, edges, width=980, height=620):
@@ -420,11 +485,15 @@ def build():
                 child.unlink()
     OUT.mkdir(parents=True, exist_ok=True)
     ASSETS.mkdir(parents=True)
+    (OUT / ".nojekyll").touch()
 
     # Copy build-owned assets.
     shutil.copy2(PORTAL_SOURCE / "assets/styles.css", ASSETS / "styles.css")
     for name in ("site.js", "identity.js", "temporal.js", "instrument.js"):
         shutil.copy2(PORTAL_SOURCE / "assets" / name, ASSETS / name)
+    shutil.copy2(PORTAL_SOURCE / "assets/mermaid-renderer.js", ASSETS / "mermaid-renderer.js")
+    for name in ("mermaid.min.js", "MERMAID-LICENSE"):
+        shutil.copy2(PORTAL_SOURCE / "vendor" / name, ASSETS / name)
 
     # Copy the existing engines without modification.
     engines = ASSETS / "engines"
@@ -661,6 +730,8 @@ def build():
         '<section class="page-heading"><p class="eyebrow">Canonical conceptual source</p><h1>Conceptual data model</h1>'
         '<p>%s</p></section>' % esc(conceptual["model"]["note"]) +
         '<h2 id="focused-view">Focused identity and market representation view</h2>' + conceptual_svg +
+        '<h2>Canonical conceptual diagrams</h2>' +
+        model_mermaid_diagrams(read_text("models/conceptual/conceptual-model.md")) +
         '<h2>Entities</h2>' + table(["ID and name", "Definition", "Glossary references", "Principle references"], ent_rows) +
         '<h2>Relationships</h2>' + table(["ID", "Name", "Inverse", "From", "To", "Forward / inverse cardinality"], rel_rows)
     )
@@ -726,6 +797,8 @@ def build():
         '<article class="metric-card"><strong>%d</strong><span>Total logical attributes</span></article>'
         '</div>' % (explicit_attribute_count, pattern_derived_attribute_count, total_logical_attribute_count) +
         "".join(logical_svgs) +
+        '<h2>Canonical logical diagrams</h2>' +
+        model_mermaid_diagrams(read_text("models/logical/logical-model.md")) +
         '<h2>Entities and attributes</h2>' +
         table(["ID and name", "Definition", "Attribute counts", "Explicit attributes", "Cross-references"], logical_rows) +
         '<h2>Pattern-derived attributes</h2>' +

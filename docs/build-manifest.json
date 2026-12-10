@@ -1,13 +1,17 @@
 {
-  "buildTimestampUtc": "2026-12-10T21:30:20Z",
+  "buildTimestampUtc": "2026-12-10T21:50:37Z",
   "document": "Enterprise Financial Instrument Master portal",
   "generatedPaths": [
+    ".nojekyll",
     "api-contract.html",
+    "assets/MERMAID-LICENSE",
     "assets/engines/identity-engine.mjs",
     "assets/engines/instrument-engine.mjs",
     "assets/engines/temporal-engine.mjs",
     "assets/identity.js",
     "assets/instrument.js",
+    "assets/mermaid-renderer.js",
+    "assets/mermaid.min.js",
     "assets/site.js",
     "assets/styles.css",
     "assets/temporal.js",

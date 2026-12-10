@@ -65,6 +65,8 @@ Build the generated GitHub Pages portal from the canonical artefacts:
 python tools/portal/build_portal.py
 ```
 
+Architecture diagrams render offline in the browser using the locally hosted Mermaid 10.9.3 renderer (MIT license). Their authoritative definitions remain the Mermaid blocks in the architecture Markdown.
+
 Verified local fallback on this machine:
 
 ```powershell

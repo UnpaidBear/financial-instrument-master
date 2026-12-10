@@ -42,6 +42,7 @@ a:hover { color: var(--navy); }
   display: flex;
   align-items: center;
   gap: 20px;
+  min-width: 0;
 }
 .brand {
   display: flex;
@@ -72,6 +73,7 @@ a:hover { color: var(--navy); }
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 3px 10px;
+  min-width: 0;
 }
 .primary-nav a {
   color: var(--grey-700);
@@ -223,6 +225,18 @@ tbody tr:hover { background: #fbfdff; }
   border-radius: 8px;
   background: var(--grey-50);
 }
+.mermaid-diagram {
+  max-width: 100%;
+  margin: 20px 0;
+  padding: 12px;
+  border: 1px solid var(--grey-200);
+  border-radius: 8px;
+  background: var(--grey-50);
+}
+.mermaid-viewport { max-width: 100%; overflow-x: auto; }
+.mermaid-output svg { display: block; max-width: none; height: auto; }
+.mermaid-status { margin-top: 8px; color: var(--grey-500); font-size: 12px; }
+pre { max-width: 100%; overflow-x: auto; }
 .relationship-line { stroke: #94a3b8; stroke-width: 1.5; }
 .entity-node rect { fill: var(--white); stroke: #93b3dc; stroke-width: 1; }
 .entity-node text { fill: var(--navy); }

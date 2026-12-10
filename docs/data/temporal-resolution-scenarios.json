@@ -1,0 +1,541 @@
+{
+  "document": {
+    "id": "TEMPORAL-RESOLUTION-SCENARIOS",
+    "title": "Synthetic temporal resolution and lifecycle scenarios",
+    "phase": "05",
+    "status": "Proposed",
+    "statusNote": "All data is synthetic. Identifiers are placeholders; ISIN-like values are format-and-check-digit consistent only under an unverified algorithm and identify nothing real. The scenarios have been checked for internal consistency by a throwaway reference evaluator written for validation only; they have NOT been executed against a resolution engine, none exists.",
+    "reuses": "examples/identity-resolution-scenarios.json (Phase 04 synthetic universe) - entities marked universeRef are reused unchanged; every other record is defined in the scenario fixture.",
+    "conventions": {
+      "intervals": "Half-open [validFrom, validTo); absent validTo/recordedTo means open-ended (TMP-001, TMP-002).",
+      "businessTimeGranularity": "Each fixture states defaultGranularity (DATE or TIMESTAMP); a record may override with 'granularity'. Queries state businessTimeGranularity. Provisional pending AQ-019.",
+      "timestamps": "Fixed UTC instants YYYY-MM-DDThh:mm:ssZ. No expected result depends on a system clock. K0 = 2026-12-10T00:00:00Z is a fixed constant used as the 'latest knowledge' time.",
+      "recordTypes": {
+        "ASSIGNMENT": "Identifier assignment: schemeId, namespace, value, target, targetType, status. Source identity mappings are assignments with schemeId SCH-018.",
+        "ATTRIBUTE": "Mastered single-valued attribute: subject, attribute, value.",
+        "ASSERTION": "Source assertion (legitimately concurrent): subject, attribute, value, source.",
+        "LIFECYCLE": "Lifecycle state: subject, state, optional reason.",
+        "RELATIONSHIP": "Instrument relationship: relType, from (predecessor), to (successor).",
+        "MERGE": "Identity merge event: sources, survivor, evidence.",
+        "UNMERGE": "Unmerge event: mergeRecord, reason. Informational for evaluation; the merge record is superseded in recorded time."
+      },
+      "queryTypes": {
+        "RESOLVE_IDENTIFIER": "Visible ASSIGNMENT records with matching schemeId/value (and namespace if given) whose target type equals targetType. followMerge applies visible MERGE records. Outcome vocabulary: Phase 04 resolution outcomes.",
+        "GET_ATTRIBUTE": "Visible mastered ATTRIBUTE records. Outcome vocabulary: query outcomes.",
+        "GET_ASSERTIONS": "Visible ASSERTION records.",
+        "GET_LIFECYCLE": "Visible LIFECYCLE record for the subject.",
+        "GET_SUCCESSORS": "Visible RELATIONSHIP records whose 'from' is the subject.",
+        "GET_PREDECESSORS": "Visible RELATIONSHIP records whose 'to' is the subject.",
+        "GET_ACTIVE_TRADING_LINES": "Trading lines of the instrument whose visible lifecycle state is ACTIVE.",
+        "LIST_MERGES": "Visible MERGE records naming the identity as source or survivor."
+      },
+      "outcomes": {
+        "resolution": ["EXACT_MATCH", "AMBIGUOUS", "NOT_FOUND", "INVALID_IDENTIFIER", "CONFLICTING_IDENTIFIERS", "INSUFFICIENT_CONTEXT", "PROVISIONAL_MATCH"],
+        "query": ["VALUE", "NO_VALUE", "MULTIPLE_VALUES", "CONFLICTING_VALUES", "INSUFFICIENT_CONTEXT"]
+      },
+      "evaluationRules": [
+        "A record is visible at (T, K) when validFrom <= T < validTo and recordedFrom <= K < recordedTo, with absent ends open (TMP-005, TMP-006).",
+        "If any candidate record's granularity differs from the query granularity the outcome is INSUFFICIENT_CONTEXT (TMP-004).",
+        "RESOLVE_IDENTIFIER: no candidate = NOT_FOUND; one distinct target = EXACT_MATCH, or PROVISIONAL_MATCH if every matching record has status SUSPECT; several distinct targets = AMBIGUOUS. A null businessTime means ALL_HISTORY (no business-time filter).",
+        "Single-valued queries: GET_ATTRIBUTE with several distinct visible values = CONFLICTING_VALUES (TMP-015); GET_ASSERTIONS and list queries with several results = MULTIPLE_VALUES (TMP-014).",
+        "Succession is returned as a relationship and never followed during identifier resolution (TMP-020)."
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "id": "TSC-001", "title": "Historical ticker change",
+      "narrative": "The listing LST-1001 trades under ticker OLDT until the end of 2024-06-30 and under SYNT from 2024-07-01. The change was announced and recorded on 2024-06-20 (future-dated); the old record was closed on that date in recorded time.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "LST-1001", "type": "LISTING", "instrument": "INS-1001", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "ATTRIBUTE", "subject": "LST-1001", "attribute": "ticker", "value": "OLDT", "validFrom": "2020-01-01", "validTo": null, "recordedFrom": "2020-01-02T08:00:00Z", "recordedTo": "2024-06-20T08:00:00Z" },
+          { "id": "R2", "type": "ATTRIBUTE", "subject": "LST-1001", "attribute": "ticker", "value": "OLDT", "validFrom": "2020-01-01", "validTo": "2024-07-01", "recordedFrom": "2024-06-20T08:00:00Z", "recordedTo": null },
+          { "id": "R3", "type": "ATTRIBUTE", "subject": "LST-1001", "attribute": "ticker", "value": "SYNT", "validFrom": "2024-07-01", "validTo": null, "recordedFrom": "2024-06-20T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "LST-1001", "attribute": "ticker" }, "businessTime": "2024-06-30", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["OLDT"] } },
+        { "id": "Q2", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "LST-1001", "attribute": "ticker" }, "businessTime": "2024-07-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["SYNT"] } },
+        { "id": "Q3", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "LST-1001", "attribute": "ticker" }, "businessTime": "2024-07-01", "businessTimeGranularity": "DATE", "knownAt": "2024-06-01T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["OLDT"] }, "note": "Before 2024-06-20 the enterprise did not know of the change." }
+      ],
+      "temporalRuleIds": ["TMP-001", "TMP-005", "TMP-006", "TMP-011"],
+      "lifecycleRefs": ["LCT-ASG-07", "LCT-ASG-01"], "eventIds": ["CAE-003"],
+      "references": { "principleIds": ["PRN-012", "PRN-011"], "decisionIds": ["ADR-018", "ADR-020"], "aqIds": ["AQ-019"], "modelRefs": ["PAT-001", "LE-038"], "phase04Scenarios": ["SCN-019"] }
+    },
+    {
+      "id": "TSC-002", "title": "Retrospective correction of an effective date",
+      "narrative": "The ticker change for LST-1001 was first recorded on 2024-07-16 as effective 2024-07-15. On 2024-09-10 it was corrected to be effective 2024-07-01. Nothing was overwritten.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "LST-1001", "type": "LISTING", "instrument": "INS-1001", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "ATTRIBUTE", "subject": "LST-1001", "attribute": "ticker", "value": "OLDT", "validFrom": "2020-01-01", "validTo": "2024-07-15", "recordedFrom": "2020-01-02T08:00:00Z", "recordedTo": "2024-09-10T09:00:00Z" },
+          { "id": "R2", "type": "ATTRIBUTE", "subject": "LST-1001", "attribute": "ticker", "value": "SYNT", "validFrom": "2024-07-15", "validTo": null, "recordedFrom": "2024-07-16T08:00:00Z", "recordedTo": "2024-09-10T09:00:00Z" },
+          { "id": "R3", "type": "ATTRIBUTE", "subject": "LST-1001", "attribute": "ticker", "value": "OLDT", "validFrom": "2020-01-01", "validTo": "2024-07-01", "recordedFrom": "2024-09-10T09:00:00Z", "recordedTo": null },
+          { "id": "R4", "type": "ATTRIBUTE", "subject": "LST-1001", "attribute": "ticker", "value": "SYNT", "validFrom": "2024-07-01", "validTo": null, "recordedFrom": "2024-09-10T09:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "LST-1001", "attribute": "ticker" }, "businessTime": "2024-07-10", "businessTimeGranularity": "DATE", "knownAt": "2024-08-01T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["OLDT"] }, "note": "What the enterprise believed on 2024-08-01." },
+        { "id": "Q2", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "LST-1001", "attribute": "ticker" }, "businessTime": "2024-07-10", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["SYNT"] }, "note": "What is now believed effective on 2024-07-10." },
+        { "id": "Q3", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "LST-1001", "attribute": "ticker" }, "businessTime": "2024-07-10", "businessTimeGranularity": "DATE", "knownAt": "2024-09-10T09:00:00Z", "expected": { "outcome": "VALUE", "values": ["SYNT"] }, "note": "recordedFrom is inclusive and recordedTo exclusive, so the correction is visible at its own instant." }
+      ],
+      "temporalRuleIds": ["TMP-001", "TMP-005", "TMP-006", "TMP-009"],
+      "lifecycleRefs": [], "eventIds": ["CAE-003"],
+      "references": { "principleIds": ["PRN-011", "PRN-012"], "decisionIds": ["ADR-023", "ADR-020"], "aqIds": [], "modelRefs": ["PAT-001", "PAT-002"], "phase04Scenarios": ["SCN-020"] }
+    },
+    {
+      "id": "TSC-003", "title": "Late-arriving identifier assignment",
+      "narrative": "A SEDOL-like identifier for LST-2001 was effective from 2023-03-01 but was only recorded by the enterprise on 2023-06-20.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "LST-2001", "type": "LISTING", "instrument": "INS-1002", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "ASSIGNMENT", "schemeId": "SCH-002", "namespace": "NS-SEDOL", "value": "BZ00037", "target": "LST-2001", "targetType": "LISTING", "status": "ACTIVE", "validFrom": "2023-03-01", "validTo": null, "recordedFrom": "2023-06-20T10:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-002", "value": "BZ00037", "targetType": "LISTING" }, "businessTime": "2023-04-01", "businessTimeGranularity": "DATE", "knownAt": "2023-05-01T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] }, "note": "Not yet known on 2023-05-01." },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-002", "value": "BZ00037", "targetType": "LISTING" }, "businessTime": "2023-04-01", "businessTimeGranularity": "DATE", "knownAt": "2023-07-01T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["LST-2001"] } },
+        { "id": "Q3", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-002", "value": "BZ00037", "targetType": "LISTING" }, "businessTime": "2023-02-28", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] }, "note": "Late arrival does not backdate validity before 2023-03-01." }
+      ],
+      "temporalRuleIds": ["TMP-010", "TMP-006", "TMP-008"],
+      "lifecycleRefs": [], "eventIds": [],
+      "references": { "principleIds": ["PRN-012", "PRN-011"], "decisionIds": ["ADR-020", "ADR-015"], "aqIds": [], "modelRefs": ["LE-010", "PAT-001"], "phase04Scenarios": ["SCN-008"] }
+    },
+    {
+      "id": "TSC-004", "title": "Future-dated identifier assignment",
+      "narrative": "On 2026-11-15 the enterprise records that INS-1005 (which has no ISIN in the Phase 04 universe) will carry a synthetic ISIN-like identifier from 2027-01-01.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "INS-1005", "type": "INSTRUMENT", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "ASSIGNMENT", "schemeId": "SCH-001", "namespace": "NS-ISIN", "value": "ZZ0000000Q10", "target": "INS-1005", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2027-01-01", "validTo": null, "recordedFrom": "2026-11-15T09:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000Q10", "targetType": "INSTRUMENT" }, "businessTime": "2026-12-10", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] }, "note": "Current state excludes future-dated records." },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000Q10", "targetType": "INSTRUMENT" }, "businessTime": "2027-01-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-1005"] } },
+        { "id": "Q3", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000Q10", "targetType": "INSTRUMENT" }, "businessTime": "2027-01-01", "businessTimeGranularity": "DATE", "knownAt": "2026-11-01T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] }, "note": "Not yet recorded on 2026-11-01." }
+      ],
+      "temporalRuleIds": ["TMP-011", "TMP-007", "TMP-006"],
+      "lifecycleRefs": ["LCT-ASG-01"], "eventIds": [],
+      "references": { "principleIds": ["PRN-012", "PRN-004"], "decisionIds": ["ADR-020", "ADR-003"], "aqIds": ["AQ-019"], "modelRefs": ["LE-010", "PAT-001"], "phase04Scenarios": ["SCN-018"] }
+    },
+    {
+      "id": "TSC-005", "title": "Historical ISIN resolution after an ISIN change",
+      "narrative": "INS-2501 (additional fixture) keeps its enterprise identity when its synthetic ISIN-like identifier changes effective 2025-06-01. The change was recorded on 2025-05-20. Whether any real allocation authority would behave this way is REQUIRES_VERIFICATION.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "INS-2501", "type": "INSTRUMENT", "universeRef": false, "name": "Mike Ordinary Share (additional fixture)" } ],
+        "records": [
+          { "id": "R1", "type": "ASSIGNMENT", "schemeId": "SCH-001", "namespace": "NS-ISIN", "value": "ZZ0000000N13", "target": "INS-2501", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2019-01-01", "validTo": null, "recordedFrom": "2019-01-02T08:00:00Z", "recordedTo": "2025-05-20T08:00:00Z" },
+          { "id": "R2", "type": "ASSIGNMENT", "schemeId": "SCH-001", "namespace": "NS-ISIN", "value": "ZZ0000000N13", "target": "INS-2501", "targetType": "INSTRUMENT", "status": "RETIRED", "validFrom": "2019-01-01", "validTo": "2025-06-01", "recordedFrom": "2025-05-20T08:00:00Z", "recordedTo": null },
+          { "id": "R3", "type": "ASSIGNMENT", "schemeId": "SCH-001", "namespace": "NS-ISIN", "value": "ZZ0000000P11", "target": "INS-2501", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2025-06-01", "validTo": null, "recordedFrom": "2025-05-20T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000N13", "targetType": "INSTRUMENT" }, "businessTime": "2025-05-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-2501"] } },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000N13", "targetType": "INSTRUMENT" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] }, "note": "Half-open end: the old assignment is not effective on 2025-06-01." },
+        { "id": "Q3", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000P11", "targetType": "INSTRUMENT" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-2501"] } },
+        { "id": "Q4", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000P11", "targetType": "INSTRUMENT" }, "businessTime": "2025-05-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] } }
+      ],
+      "temporalRuleIds": ["TMP-001", "TMP-008", "TMP-012"],
+      "lifecycleRefs": ["LCT-ASG-07", "LCT-ASG-01"], "eventIds": ["CAE-004"],
+      "references": { "principleIds": ["PRN-004", "PRN-011", "PRN-003"], "decisionIds": ["ADR-015", "ADR-002", "ADR-003"], "aqIds": ["AQ-023", "AQ-002"], "modelRefs": ["LE-010", "LE-013"], "phase04Scenarios": ["SCN-001"] }
+    },
+    {
+      "id": "TSC-006", "title": "Identifier retirement",
+      "narrative": "A RIC-like identifier for the trading line TL-9001 is retired when trading ends effective 2025-02-01; the retirement was recorded on 2025-02-03. The instrument's ISIN-like identifier is unaffected.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "TL-9001", "type": "TRADING_LINE", "instrument": "INS-9001", "universeRef": true }, { "id": "INS-9001", "type": "INSTRUMENT", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "ASSIGNMENT", "schemeId": "SCH-008", "namespace": "NS-RIC", "value": "LIMA.ZZAA", "target": "TL-9001", "targetType": "TRADING_LINE", "status": "ACTIVE", "validFrom": "2021-03-01", "validTo": null, "recordedFrom": "2021-03-02T08:00:00Z", "recordedTo": "2025-02-03T08:00:00Z" },
+          { "id": "R2", "type": "ASSIGNMENT", "schemeId": "SCH-008", "namespace": "NS-RIC", "value": "LIMA.ZZAA", "target": "TL-9001", "targetType": "TRADING_LINE", "status": "RETIRED", "validFrom": "2021-03-01", "validTo": "2025-02-01", "recordedFrom": "2025-02-03T08:00:00Z", "recordedTo": null },
+          { "id": "R3", "type": "ASSIGNMENT", "schemeId": "SCH-001", "namespace": "NS-ISIN", "value": "ZZ0000000L23", "target": "INS-9001", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2020-06-01", "validTo": null, "recordedFrom": "2020-06-02T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-008", "value": "LIMA.ZZAA", "targetType": "TRADING_LINE" }, "businessTime": "2025-01-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["TL-9001"] }, "note": "Retired identifiers remain resolvable historically." },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-008", "value": "LIMA.ZZAA", "targetType": "TRADING_LINE" }, "businessTime": "2025-02-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] } },
+        { "id": "Q3", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000L23", "targetType": "INSTRUMENT" }, "businessTime": "2025-02-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-9001"] }, "note": "Retiring one assignment does not retire other identifiers or the instrument." }
+      ],
+      "temporalRuleIds": ["TMP-012", "TMP-008", "TMP-001"],
+      "lifecycleRefs": ["LCT-ASG-07"], "eventIds": [],
+      "references": { "principleIds": ["PRN-004", "PRN-011"], "decisionIds": ["ADR-003", "ADR-021"], "aqIds": ["AQ-023"], "modelRefs": ["LE-010", "CL-08"], "phase04Scenarios": ["SCN-019", "SCN-021"] }
+    },
+    {
+      "id": "TSC-007", "title": "Identifier reuse",
+      "narrative": "The ticker REUS in the synthetic market ZZAA was assigned to listing LST-9201 until 2022-01-01 and, after an unassigned gap, to a different listing LST-9202 from 2023-06-01. Whether any real venue permits reuse is REQUIRES_VERIFICATION.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [
+          { "id": "INS-9201", "type": "INSTRUMENT", "universeRef": false, "name": "Reuse Old Share (additional fixture)" },
+          { "id": "INS-9202", "type": "INSTRUMENT", "universeRef": false, "name": "Reuse New Share (additional fixture)" },
+          { "id": "LST-9201", "type": "LISTING", "instrument": "INS-9201", "universeRef": false },
+          { "id": "LST-9202", "type": "LISTING", "instrument": "INS-9202", "universeRef": false }
+        ],
+        "records": [
+          { "id": "R1", "type": "ASSIGNMENT", "schemeId": "SCH-009", "namespace": "ZZAA", "value": "REUS", "target": "LST-9201", "targetType": "LISTING", "status": "RETIRED", "validFrom": "2018-01-01", "validTo": "2022-01-01", "recordedFrom": "2018-01-02T08:00:00Z", "recordedTo": null },
+          { "id": "R2", "type": "ASSIGNMENT", "schemeId": "SCH-009", "namespace": "ZZAA", "value": "REUS", "target": "LST-9202", "targetType": "LISTING", "status": "ACTIVE", "validFrom": "2023-06-01", "validTo": null, "recordedFrom": "2023-05-20T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-009", "value": "REUS", "namespace": "ZZAA", "targetType": "LISTING" }, "businessTime": "2020-01-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["LST-9201"] } },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-009", "value": "REUS", "namespace": "ZZAA", "targetType": "LISTING" }, "businessTime": "2022-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] }, "note": "Gap between the two assignments." },
+        { "id": "Q3", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-009", "value": "REUS", "namespace": "ZZAA", "targetType": "LISTING" }, "businessTime": "2024-01-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["LST-9202"] } },
+        { "id": "Q4", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-009", "value": "REUS", "namespace": "ZZAA", "targetType": "LISTING" }, "businessTime": null, "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "AMBIGUOUS", "identities": ["LST-9201", "LST-9202"] }, "note": "No business time supplied: history-wide match is never silently narrowed to one candidate (PRN-008)." }
+      ],
+      "temporalRuleIds": ["TMP-013", "TMP-008", "TMP-015"],
+      "lifecycleRefs": ["LCT-ASG-07", "LCT-ASG-01"], "eventIds": ["CAE-003"],
+      "references": { "principleIds": ["PRN-004", "PRN-008", "PRN-011"], "decisionIds": ["ADR-003", "ADR-014", "ADR-015"], "aqIds": ["AQ-023", "AQ-005"], "modelRefs": ["LE-010", "LA-010-03", "LC-011"], "phase04Scenarios": ["SCN-012"] }
+    },
+    {
+      "id": "TSC-008", "title": "Delisted trading line",
+      "narrative": "Trading line TL-9001 stops trading effective 2025-02-01 (delisting). The instrument INS-9001 remains active. The termination was recorded on 2025-02-03, two days after the effective date.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "TL-9001", "type": "TRADING_LINE", "instrument": "INS-9001", "universeRef": true }, { "id": "INS-9001", "type": "INSTRUMENT", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "LIFECYCLE", "subject": "TL-9001", "state": "ACTIVE", "validFrom": "2021-03-01", "validTo": null, "recordedFrom": "2021-03-02T08:00:00Z", "recordedTo": "2025-02-03T08:00:00Z" },
+          { "id": "R2", "type": "LIFECYCLE", "subject": "TL-9001", "state": "ACTIVE", "validFrom": "2021-03-01", "validTo": "2025-02-01", "recordedFrom": "2025-02-03T08:00:00Z", "recordedTo": null },
+          { "id": "R3", "type": "LIFECYCLE", "subject": "TL-9001", "state": "TERMINATED", "reason": "DELISTED", "validFrom": "2025-02-01", "validTo": null, "recordedFrom": "2025-02-03T08:00:00Z", "recordedTo": null },
+          { "id": "R4", "type": "LIFECYCLE", "subject": "INS-9001", "state": "ACTIVE", "validFrom": "2020-06-01", "validTo": null, "recordedFrom": "2020-06-02T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-9001" }, "businessTime": "2025-01-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] } },
+        { "id": "Q2", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-9001" }, "businessTime": "2025-02-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["TERMINATED"] } },
+        { "id": "Q3", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "INS-9001" }, "businessTime": "2025-02-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] }, "note": "Delisting does not terminate the financial instrument." },
+        { "id": "Q4", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-9001" }, "businessTime": "2025-02-01", "businessTimeGranularity": "DATE", "knownAt": "2025-02-02T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] }, "note": "Late-recorded termination: not yet known on 2025-02-02." }
+      ],
+      "temporalRuleIds": ["TMP-021", "TMP-010", "TMP-006", "TMP-001"],
+      "lifecycleRefs": ["LCT-TL-05"], "eventIds": ["CAE-019"],
+      "references": { "principleIds": ["PRN-002", "PRN-011"], "decisionIds": ["ADR-021", "ADR-009"], "aqIds": ["AQ-009"], "modelRefs": ["LE-039", "LA-039-07", "LA-013-04"], "phase04Scenarios": ["SCN-021"] }
+    },
+    {
+      "id": "TSC-009", "title": "Suspended trading line",
+      "narrative": "TL-2001 is suspended from 2025-03-10 (recorded that day with no known end) and resumes on 2025-03-14 (recorded that morning). The instrument is unaffected.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "TL-2001", "type": "TRADING_LINE", "instrument": "INS-1002", "universeRef": true }, { "id": "INS-1002", "type": "INSTRUMENT", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "LIFECYCLE", "subject": "TL-2001", "state": "ACTIVE", "validFrom": "2020-01-01", "validTo": null, "recordedFrom": "2020-01-02T08:00:00Z", "recordedTo": "2025-03-10T09:00:00Z" },
+          { "id": "R2", "type": "LIFECYCLE", "subject": "TL-2001", "state": "ACTIVE", "validFrom": "2020-01-01", "validTo": "2025-03-10", "recordedFrom": "2025-03-10T09:00:00Z", "recordedTo": null },
+          { "id": "R3", "type": "LIFECYCLE", "subject": "TL-2001", "state": "SUSPENDED", "validFrom": "2025-03-10", "validTo": null, "recordedFrom": "2025-03-10T09:00:00Z", "recordedTo": "2025-03-14T07:00:00Z" },
+          { "id": "R4", "type": "LIFECYCLE", "subject": "TL-2001", "state": "SUSPENDED", "validFrom": "2025-03-10", "validTo": "2025-03-14", "recordedFrom": "2025-03-14T07:00:00Z", "recordedTo": null },
+          { "id": "R5", "type": "LIFECYCLE", "subject": "TL-2001", "state": "ACTIVE", "validFrom": "2025-03-14", "validTo": null, "recordedFrom": "2025-03-14T07:00:00Z", "recordedTo": null },
+          { "id": "R6", "type": "LIFECYCLE", "subject": "INS-1002", "state": "ACTIVE", "validFrom": "2019-01-01", "validTo": null, "recordedFrom": "2019-01-02T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-2001" }, "businessTime": "2025-03-12", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["SUSPENDED"] } },
+        { "id": "Q2", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-2001" }, "businessTime": "2025-03-14", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] } },
+        { "id": "Q3", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-2001" }, "businessTime": "2025-03-13", "businessTimeGranularity": "DATE", "knownAt": "2025-03-11T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["SUSPENDED"] }, "note": "As known on 2025-03-11 the suspension had no end." },
+        { "id": "Q4", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "INS-1002" }, "businessTime": "2025-03-12", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] } }
+      ],
+      "temporalRuleIds": ["TMP-021", "TMP-006", "TMP-001"],
+      "lifecycleRefs": ["LCT-TL-03", "LCT-TL-04"], "eventIds": ["CAE-020"],
+      "references": { "principleIds": ["PRN-002", "PRN-012"], "decisionIds": ["ADR-021"], "aqIds": ["AQ-009"], "modelRefs": ["LE-039", "LA-039-07"], "phase04Scenarios": [] }
+    },
+    {
+      "id": "TSC-010", "title": "Instrument with another active trading line after delisting",
+      "narrative": "INS-1001 has two trading lines on the same listing. The EUR line TL-1002 is terminated effective 2025-06-01 (recorded 2025-06-02). TL-1001, the listing and the instrument remain active.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [
+          { "id": "INS-1001", "type": "INSTRUMENT", "universeRef": true },
+          { "id": "LST-1001", "type": "LISTING", "instrument": "INS-1001", "universeRef": true },
+          { "id": "TL-1001", "type": "TRADING_LINE", "instrument": "INS-1001", "listing": "LST-1001", "universeRef": true },
+          { "id": "TL-1002", "type": "TRADING_LINE", "instrument": "INS-1001", "listing": "LST-1001", "universeRef": true }
+        ],
+        "records": [
+          { "id": "R1", "type": "LIFECYCLE", "subject": "INS-1001", "state": "ACTIVE", "validFrom": "2019-01-01", "validTo": null, "recordedFrom": "2019-01-02T08:00:00Z", "recordedTo": null },
+          { "id": "R2", "type": "LIFECYCLE", "subject": "LST-1001", "state": "ACTIVE", "validFrom": "2019-01-01", "validTo": null, "recordedFrom": "2019-01-02T08:00:00Z", "recordedTo": null },
+          { "id": "R3", "type": "LIFECYCLE", "subject": "TL-1001", "state": "ACTIVE", "validFrom": "2019-01-01", "validTo": null, "recordedFrom": "2019-01-02T08:00:00Z", "recordedTo": null },
+          { "id": "R4", "type": "LIFECYCLE", "subject": "TL-1002", "state": "ACTIVE", "validFrom": "2019-01-01", "validTo": null, "recordedFrom": "2019-01-02T08:00:00Z", "recordedTo": "2025-06-02T08:00:00Z" },
+          { "id": "R5", "type": "LIFECYCLE", "subject": "TL-1002", "state": "ACTIVE", "validFrom": "2019-01-01", "validTo": "2025-06-01", "recordedFrom": "2025-06-02T08:00:00Z", "recordedTo": null },
+          { "id": "R6", "type": "LIFECYCLE", "subject": "TL-1002", "state": "TERMINATED", "reason": "DELISTED", "validFrom": "2025-06-01", "validTo": null, "recordedFrom": "2025-06-02T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_ACTIVE_TRADING_LINES", "parameters": { "instrument": "INS-1001" }, "businessTime": "2025-05-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "MULTIPLE_VALUES", "identities": ["TL-1001", "TL-1002"] } },
+        { "id": "Q2", "queryType": "GET_ACTIVE_TRADING_LINES", "parameters": { "instrument": "INS-1001" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "identities": ["TL-1001"] } },
+        { "id": "Q3", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "INS-1001" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] } },
+        { "id": "Q4", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "LST-1001" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] }, "note": "Termination of one trading line does not delist the listing." }
+      ],
+      "temporalRuleIds": ["TMP-021", "TMP-006", "TMP-016"],
+      "lifecycleRefs": ["LCT-TL-05"], "eventIds": ["CAE-019"],
+      "references": { "principleIds": ["PRN-002", "PRN-011"], "decisionIds": ["ADR-021", "ADR-009"], "aqIds": ["AQ-001", "AQ-009"], "modelRefs": ["LE-038", "LE-039", "LE-013"], "phase04Scenarios": ["SCN-021"] }
+    },
+    {
+      "id": "TSC-011", "title": "Corporate action preserving instrument identity",
+      "narrative": "INS-1001 is renamed effective 2025-09-01 (recorded 2025-08-15). Its identifier assignment is unchanged and no succession relationship is created. Whether a given real-world event would preserve identity is evidence-driven (ADR-022).",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "INS-1001", "type": "INSTRUMENT", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "ASSIGNMENT", "schemeId": "SCH-001", "namespace": "NS-ISIN", "value": "ZZ0000000A18", "target": "INS-1001", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2019-01-01", "validTo": null, "recordedFrom": "2019-01-02T08:00:00Z", "recordedTo": null },
+          { "id": "R2", "type": "ATTRIBUTE", "subject": "INS-1001", "attribute": "name", "value": "Alpha Ordinary Share", "validFrom": "2019-01-01", "validTo": null, "recordedFrom": "2019-01-02T08:00:00Z", "recordedTo": "2025-08-15T08:00:00Z" },
+          { "id": "R3", "type": "ATTRIBUTE", "subject": "INS-1001", "attribute": "name", "value": "Alpha Ordinary Share", "validFrom": "2019-01-01", "validTo": "2025-09-01", "recordedFrom": "2025-08-15T08:00:00Z", "recordedTo": null },
+          { "id": "R4", "type": "ATTRIBUTE", "subject": "INS-1001", "attribute": "name", "value": "Alpha Holdings Ordinary Share", "validFrom": "2025-09-01", "validTo": null, "recordedFrom": "2025-08-15T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000A18", "targetType": "INSTRUMENT" }, "businessTime": "2025-08-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-1001"] } },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000A18", "targetType": "INSTRUMENT" }, "businessTime": "2025-09-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-1001"] } },
+        { "id": "Q3", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "INS-1001", "attribute": "name" }, "businessTime": "2025-08-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["Alpha Ordinary Share"] } },
+        { "id": "Q4", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "INS-1001", "attribute": "name" }, "businessTime": "2025-09-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["Alpha Holdings Ordinary Share"] } },
+        { "id": "Q5", "queryType": "GET_SUCCESSORS", "parameters": { "subject": "INS-1001" }, "businessTime": "2025-09-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NO_VALUE", "identities": [] } }
+      ],
+      "temporalRuleIds": ["TMP-005", "TMP-009", "TMP-020"],
+      "lifecycleRefs": [], "eventIds": ["CAE-002"],
+      "references": { "principleIds": ["PRN-003", "PRN-011"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": ["AQ-002"], "modelRefs": ["LE-013", "LE-029", "PAT-001"], "phase04Scenarios": [] }
+    },
+    {
+      "id": "TSC-012", "title": "Corporate action creating a successor instrument",
+      "narrative": "INS-1007 is superseded by INS-1008 effective 2025-04-01. The relationship was recorded on 2025-03-20 (future-dated). The old identifier remains assigned to the superseded instrument and resolves to it; the successor is reported through the relationship, never followed automatically.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "INS-1007", "type": "INSTRUMENT", "universeRef": true }, { "id": "INS-1008", "type": "INSTRUMENT", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "ASSIGNMENT", "schemeId": "SCH-001", "namespace": "NS-ISIN", "value": "ZZ0000000J92", "target": "INS-1007", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2018-01-01", "validTo": null, "recordedFrom": "2018-01-02T08:00:00Z", "recordedTo": null },
+          { "id": "R2", "type": "ASSIGNMENT", "schemeId": "SCH-001", "namespace": "NS-ISIN", "value": "ZZ0000000K16", "target": "INS-1008", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2025-04-01", "validTo": null, "recordedFrom": "2025-03-20T08:00:00Z", "recordedTo": null },
+          { "id": "R3", "type": "LIFECYCLE", "subject": "INS-1007", "state": "ACTIVE", "validFrom": "2018-01-01", "validTo": null, "recordedFrom": "2018-01-02T08:00:00Z", "recordedTo": "2025-03-20T08:00:00Z" },
+          { "id": "R4", "type": "LIFECYCLE", "subject": "INS-1007", "state": "ACTIVE", "validFrom": "2018-01-01", "validTo": "2025-04-01", "recordedFrom": "2025-03-20T08:00:00Z", "recordedTo": null },
+          { "id": "R5", "type": "LIFECYCLE", "subject": "INS-1007", "state": "SUPERSEDED", "validFrom": "2025-04-01", "validTo": null, "recordedFrom": "2025-03-20T08:00:00Z", "recordedTo": null },
+          { "id": "R6", "type": "LIFECYCLE", "subject": "INS-1008", "state": "PLANNED", "validFrom": "2025-03-20", "validTo": "2025-04-01", "recordedFrom": "2025-03-20T08:00:00Z", "recordedTo": null },
+          { "id": "R7", "type": "LIFECYCLE", "subject": "INS-1008", "state": "ACTIVE", "validFrom": "2025-04-01", "validTo": null, "recordedFrom": "2025-03-20T08:00:00Z", "recordedTo": null },
+          { "id": "R8", "type": "RELATIONSHIP", "relType": "SUCCESSION", "from": "INS-1007", "to": "INS-1008", "validFrom": "2025-04-01", "validTo": null, "recordedFrom": "2025-03-20T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000J92", "targetType": "INSTRUMENT" }, "businessTime": "2025-03-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-1007"] } },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000J92", "targetType": "INSTRUMENT" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-1007"] }, "note": "No automatic redirect to the successor." },
+        { "id": "Q3", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "INS-1007" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["SUPERSEDED"] } },
+        { "id": "Q4", "queryType": "GET_SUCCESSORS", "parameters": { "subject": "INS-1007" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "identities": ["INS-1008"] } },
+        { "id": "Q5", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-001", "value": "ZZ0000000K16", "targetType": "INSTRUMENT" }, "businessTime": "2025-03-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] } },
+        { "id": "Q6", "queryType": "GET_SUCCESSORS", "parameters": { "subject": "INS-1007" }, "businessTime": "2025-03-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NO_VALUE", "identities": [] }, "note": "Relationship recorded but not yet effective." }
+      ],
+      "temporalRuleIds": ["TMP-020", "TMP-008", "TMP-011", "TMP-021"],
+      "lifecycleRefs": ["LCT-INS-08", "LCT-INS-01"], "eventIds": ["CAE-010", "CAE-004"],
+      "references": { "principleIds": ["PRN-013", "PRN-011"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": ["AQ-002", "AQ-017"], "modelRefs": ["LE-029", "CL-14", "LE-013"], "phase04Scenarios": ["SCN-022"] }
+    },
+    {
+      "id": "TSC-013", "title": "One predecessor with multiple successors",
+      "narrative": "Synthetic reorganisation: INS-2601 is superseded by two instruments INS-2602 and INS-2603 effective 2025-10-01. Ratios and allocation are not modelled here. Whether a real event is succession or a derived-from relationship is open (AQ-017).",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [
+          { "id": "INS-2601", "type": "INSTRUMENT", "universeRef": false, "name": "November Parent Share (additional fixture)" },
+          { "id": "INS-2602", "type": "INSTRUMENT", "universeRef": false, "name": "November Retail Share (additional fixture)" },
+          { "id": "INS-2603", "type": "INSTRUMENT", "universeRef": false, "name": "November Energy Share (additional fixture)" }
+        ],
+        "records": [
+          { "id": "R1", "type": "LIFECYCLE", "subject": "INS-2601", "state": "ACTIVE", "validFrom": "2015-01-01", "validTo": "2025-10-01", "recordedFrom": "2025-09-15T08:00:00Z", "recordedTo": null },
+          { "id": "R2", "type": "LIFECYCLE", "subject": "INS-2601", "state": "SUPERSEDED", "validFrom": "2025-10-01", "validTo": null, "recordedFrom": "2025-09-15T08:00:00Z", "recordedTo": null },
+          { "id": "R3", "type": "LIFECYCLE", "subject": "INS-2602", "state": "ACTIVE", "validFrom": "2025-10-01", "validTo": null, "recordedFrom": "2025-09-15T08:00:00Z", "recordedTo": null },
+          { "id": "R4", "type": "LIFECYCLE", "subject": "INS-2603", "state": "ACTIVE", "validFrom": "2025-10-01", "validTo": null, "recordedFrom": "2025-09-15T08:00:00Z", "recordedTo": null },
+          { "id": "R5", "type": "RELATIONSHIP", "relType": "SUCCESSION", "from": "INS-2601", "to": "INS-2602", "validFrom": "2025-10-01", "validTo": null, "recordedFrom": "2025-09-15T08:00:00Z", "recordedTo": null },
+          { "id": "R6", "type": "RELATIONSHIP", "relType": "SUCCESSION", "from": "INS-2601", "to": "INS-2603", "validFrom": "2025-10-01", "validTo": null, "recordedFrom": "2025-09-15T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_SUCCESSORS", "parameters": { "subject": "INS-2601" }, "businessTime": "2025-10-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "MULTIPLE_VALUES", "identities": ["INS-2602", "INS-2603"] } },
+        { "id": "Q2", "queryType": "GET_PREDECESSORS", "parameters": { "subject": "INS-2602" }, "businessTime": "2025-10-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "identities": ["INS-2601"] } },
+        { "id": "Q3", "queryType": "GET_SUCCESSORS", "parameters": { "subject": "INS-2601" }, "businessTime": "2025-09-30", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NO_VALUE", "identities": [] } }
+      ],
+      "temporalRuleIds": ["TMP-020", "TMP-021"],
+      "lifecycleRefs": ["LCT-INS-08"],       "eventIds": ["CAE-010"],
+      "references": { "principleIds": ["PRN-013"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": ["AQ-017", "AQ-002"], "modelRefs": ["LE-029", "CL-14"], "phase04Scenarios": [] }
+    },
+    {
+      "id": "TSC-014", "title": "Multiple predecessors with one successor",
+      "narrative": "Synthetic merger: INS-2701 and INS-2702 are superseded by INS-2703 effective 2026-01-01.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [
+          { "id": "INS-2701", "type": "INSTRUMENT", "universeRef": false, "name": "Oscar Share (additional fixture)" },
+          { "id": "INS-2702", "type": "INSTRUMENT", "universeRef": false, "name": "Papa Share (additional fixture)" },
+          { "id": "INS-2703", "type": "INSTRUMENT", "universeRef": false, "name": "Oscar Papa Combined Share (additional fixture)" }
+        ],
+        "records": [
+          { "id": "R1", "type": "LIFECYCLE", "subject": "INS-2701", "state": "ACTIVE", "validFrom": "2016-01-01", "validTo": "2026-01-01", "recordedFrom": "2025-11-20T08:00:00Z", "recordedTo": null },
+          { "id": "R2", "type": "LIFECYCLE", "subject": "INS-2701", "state": "SUPERSEDED", "validFrom": "2026-01-01", "validTo": null, "recordedFrom": "2025-11-20T08:00:00Z", "recordedTo": null },
+          { "id": "R3", "type": "LIFECYCLE", "subject": "INS-2702", "state": "ACTIVE", "validFrom": "2017-01-01", "validTo": "2026-01-01", "recordedFrom": "2025-11-20T08:00:00Z", "recordedTo": null },
+          { "id": "R4", "type": "LIFECYCLE", "subject": "INS-2702", "state": "SUPERSEDED", "validFrom": "2026-01-01", "validTo": null, "recordedFrom": "2025-11-20T08:00:00Z", "recordedTo": null },
+          { "id": "R5", "type": "LIFECYCLE", "subject": "INS-2703", "state": "ACTIVE", "validFrom": "2026-01-01", "validTo": null, "recordedFrom": "2025-11-20T08:00:00Z", "recordedTo": null },
+          { "id": "R6", "type": "RELATIONSHIP", "relType": "SUCCESSION", "from": "INS-2701", "to": "INS-2703", "validFrom": "2026-01-01", "validTo": null, "recordedFrom": "2025-11-20T08:00:00Z", "recordedTo": null },
+          { "id": "R7", "type": "RELATIONSHIP", "relType": "SUCCESSION", "from": "INS-2702", "to": "INS-2703", "validFrom": "2026-01-01", "validTo": null, "recordedFrom": "2025-11-20T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_PREDECESSORS", "parameters": { "subject": "INS-2703" }, "businessTime": "2026-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "MULTIPLE_VALUES", "identities": ["INS-2701", "INS-2702"] } },
+        { "id": "Q2", "queryType": "GET_SUCCESSORS", "parameters": { "subject": "INS-2701" }, "businessTime": "2026-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "identities": ["INS-2703"] } },
+        { "id": "Q3", "queryType": "GET_PREDECESSORS", "parameters": { "subject": "INS-2703" }, "businessTime": "2025-12-31", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NO_VALUE", "identities": [] } }
+      ],
+      "temporalRuleIds": ["TMP-020", "TMP-021"],
+      "lifecycleRefs": ["LCT-INS-08"], "eventIds": ["CAE-010"],
+      "references": { "principleIds": ["PRN-013"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": ["AQ-017", "AQ-002"], "modelRefs": ["LE-029", "CL-14"], "phase04Scenarios": [] }
+    },
+    {
+      "id": "TSC-015", "title": "Incorrect source identity mapping",
+      "narrative": "Source system SRC-A key SRC-A-0042 was mapped to INS-1002 from 2024-01-05. On 2025-02-01 the mapping was flagged suspect and on 2025-02-10 it was superseded by a corrected mapping to INS-1003. The original mapping record is retained.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "INS-1002", "type": "INSTRUMENT", "universeRef": true }, { "id": "INS-1003", "type": "INSTRUMENT", "universeRef": true } ],
+        "records": [
+          { "id": "M1", "type": "ASSIGNMENT", "schemeId": "SCH-018", "namespace": "NS-SRC-A", "value": "SRC-A-0042", "target": "INS-1002", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2024-01-01", "validTo": null, "recordedFrom": "2024-01-05T08:00:00Z", "recordedTo": "2025-02-01T08:00:00Z" },
+          { "id": "M2", "type": "ASSIGNMENT", "schemeId": "SCH-018", "namespace": "NS-SRC-A", "value": "SRC-A-0042", "target": "INS-1002", "targetType": "INSTRUMENT", "status": "SUSPECT", "validFrom": "2024-01-01", "validTo": null, "recordedFrom": "2025-02-01T08:00:00Z", "recordedTo": "2025-02-10T09:00:00Z" },
+          { "id": "M3", "type": "ASSIGNMENT", "schemeId": "SCH-018", "namespace": "NS-SRC-A", "value": "SRC-A-0042", "target": "INS-1003", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2024-01-01", "validTo": null, "recordedFrom": "2025-02-10T09:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-018", "value": "SRC-A-0042", "namespace": "NS-SRC-A", "targetType": "INSTRUMENT" }, "businessTime": "2024-06-01", "businessTimeGranularity": "DATE", "knownAt": "2025-01-01T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-1002"] }, "note": "The incorrect belief at the time." },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-018", "value": "SRC-A-0042", "namespace": "NS-SRC-A", "targetType": "INSTRUMENT" }, "businessTime": "2024-06-01", "businessTimeGranularity": "DATE", "knownAt": "2025-02-05T00:00:00Z", "expected": { "outcome": "PROVISIONAL_MATCH", "identities": ["INS-1002"] }, "note": "Match through a suspect mapping is provisional." },
+        { "id": "Q3", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-018", "value": "SRC-A-0042", "namespace": "NS-SRC-A", "targetType": "INSTRUMENT" }, "businessTime": "2024-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-1003"] } },
+        { "id": "Q4", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-018", "value": "SRC-A-0042", "namespace": "NS-SRC-A", "targetType": "INSTRUMENT" }, "businessTime": "2024-06-01", "businessTimeGranularity": "DATE", "knownAt": "2024-01-01T00:00:00Z", "expected": { "outcome": "NOT_FOUND", "identities": [] } }
+      ],
+      "temporalRuleIds": ["TMP-009", "TMP-006", "TMP-015", "TMP-008"],
+      "lifecycleRefs": ["LCT-MAP-03", "LCT-MAP-06"], "eventIds": [],
+      "references": { "principleIds": ["PRN-011", "PRN-014", "PRN-008"], "decisionIds": ["ADR-023", "ADR-014", "ADR-016"], "aqIds": ["AQ-028"], "modelRefs": ["LE-010", "LE-040", "SCH-018"], "phase04Scenarios": ["SCN-023"] }
+    },
+    {
+      "id": "TSC-016", "title": "Identity merge",
+      "narrative": "Stewardship determined that INS-2802 duplicated INS-2801 (additional fixtures) and recorded a merge effective 2025-05-01 on 2025-05-03 with evidence and approval. INS-2802 remains in history.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [
+          { "id": "INS-2801", "type": "INSTRUMENT", "universeRef": false, "name": "Quebec Ordinary Share (additional fixture)" },
+          { "id": "INS-2802", "type": "INSTRUMENT", "universeRef": false, "name": "Quebec Ordinary Share duplicate (additional fixture)" }
+        ],
+        "records": [
+          { "id": "R1", "type": "ASSIGNMENT", "schemeId": "SCH-001", "namespace": "NS-ISIN", "value": "ZZ0000000R19", "target": "INS-2801", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2022-01-01", "validTo": null, "recordedFrom": "2022-01-02T08:00:00Z", "recordedTo": null },
+          { "id": "R2", "type": "ASSIGNMENT", "schemeId": "SCH-008", "namespace": "NS-RIC", "value": "QUEB.ZZAA", "target": "INS-2802", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2022-01-01", "validTo": null, "recordedFrom": "2022-02-01T08:00:00Z", "recordedTo": null },
+          { "id": "MRG-2801", "type": "MERGE", "sources": ["INS-2802"], "survivor": "INS-2801", "evidence": ["EVD-05", "EVD-06"], "approvedBy": "synthetic stewardship decision SD-SYN-001", "validFrom": "2025-05-01", "validTo": null, "recordedFrom": "2025-05-03T09:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-008", "value": "QUEB.ZZAA", "targetType": "INSTRUMENT", "followMerge": true }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-2801"], "resolvedVia": ["INS-2802"] } },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-008", "value": "QUEB.ZZAA", "targetType": "INSTRUMENT", "followMerge": true }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2025-04-01T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-2802"] }, "note": "Merge not yet recorded." },
+        { "id": "Q3", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-008", "value": "QUEB.ZZAA", "targetType": "INSTRUMENT", "followMerge": true }, "businessTime": "2025-04-30", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-2802"] }, "note": "Before the merge's business effective time." },
+        { "id": "Q4", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-008", "value": "QUEB.ZZAA", "targetType": "INSTRUMENT", "followMerge": false }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-2802"] }, "note": "Raw assignment target without merge applied." }
+      ],
+      "temporalRuleIds": ["TMP-017", "TMP-006", "TMP-008"],
+      "lifecycleRefs": ["LCT-INS-10"], "eventIds": [],
+      "references": { "principleIds": ["PRN-003", "PRN-011", "PRN-014"], "decisionIds": ["ADR-016", "ADR-023"], "aqIds": ["AQ-028"], "modelRefs": ["LE-013", "LE-010", "LE-041"], "phase04Scenarios": [] }
+    },
+    {
+      "id": "TSC-017", "title": "Identity unmerge",
+      "narrative": "The merge of INS-2802 into INS-2801 was found incorrect: on 2025-09-10 an unmerge was recorded. The merge record is closed in recorded time and retained for audit.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [
+          { "id": "INS-2801", "type": "INSTRUMENT", "universeRef": false, "name": "Quebec Ordinary Share (additional fixture)" },
+          { "id": "INS-2802", "type": "INSTRUMENT", "universeRef": false, "name": "Quebec Ordinary Share duplicate (additional fixture)" }
+        ],
+        "records": [
+          { "id": "R2", "type": "ASSIGNMENT", "schemeId": "SCH-008", "namespace": "NS-RIC", "value": "QUEB.ZZAA", "target": "INS-2802", "targetType": "INSTRUMENT", "status": "ACTIVE", "validFrom": "2022-01-01", "validTo": null, "recordedFrom": "2022-02-01T08:00:00Z", "recordedTo": null },
+          { "id": "MRG-2801", "type": "MERGE", "sources": ["INS-2802"], "survivor": "INS-2801", "evidence": ["EVD-05", "EVD-06"], "approvedBy": "synthetic stewardship decision SD-SYN-001", "validFrom": "2025-05-01", "validTo": null, "recordedFrom": "2025-05-03T09:00:00Z", "recordedTo": "2025-09-10T10:00:00Z" },
+          { "id": "UNM-2801", "type": "UNMERGE", "mergeRecord": "MRG-2801", "reason": "Synthetic evidence showed the two identities are distinct instruments.", "evidence": ["EVD-06"], "approvedBy": "synthetic stewardship decision SD-SYN-002", "recordedFrom": "2025-09-10T10:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-008", "value": "QUEB.ZZAA", "targetType": "INSTRUMENT", "followMerge": true }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2025-08-01T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-2801"], "resolvedVia": ["INS-2802"] }, "note": "The belief held before the unmerge is reproducible." },
+        { "id": "Q2", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-008", "value": "QUEB.ZZAA", "targetType": "INSTRUMENT", "followMerge": true }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2025-09-10T10:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-2802"] } },
+        { "id": "Q3", "queryType": "RESOLVE_IDENTIFIER", "parameters": { "schemeId": "SCH-008", "value": "QUEB.ZZAA", "targetType": "INSTRUMENT", "followMerge": true }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "EXACT_MATCH", "identities": ["INS-2802"] } },
+        { "id": "Q4", "queryType": "LIST_MERGES", "parameters": { "identity": "INS-2802" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2025-08-01T00:00:00Z", "expected": { "outcome": "VALUE", "recordIds": ["MRG-2801"] }, "note": "The merge record remains queryable for audit at earlier knowledge times." },
+        { "id": "Q5", "queryType": "LIST_MERGES", "parameters": { "identity": "INS-2802" }, "businessTime": "2025-06-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NO_VALUE", "recordIds": [] } }
+      ],
+      "temporalRuleIds": ["TMP-018", "TMP-006", "TMP-009"],
+      "lifecycleRefs": [], "eventIds": [],
+      "references": { "principleIds": ["PRN-011", "PRN-014"], "decisionIds": ["ADR-016", "ADR-023"], "aqIds": ["AQ-028"], "modelRefs": ["LE-013", "LE-010", "LE-041"], "phase04Scenarios": [] }
+    },
+    {
+      "id": "TSC-018", "title": "Conflicting temporal source assertions",
+      "narrative": "Two sources assert different tickers for LST-2001 over overlapping business time. This is legitimate concurrent evidence. No mastered value exists until stewardship applies survivorship.",
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "LST-2001", "type": "LISTING", "instrument": "INS-1002", "universeRef": true } ],
+        "records": [
+          { "id": "S1", "type": "ASSERTION", "subject": "LST-2001", "attribute": "ticker", "value": "BRVO", "source": "DS-A", "validFrom": "2025-01-01", "validTo": null, "recordedFrom": "2025-01-02T08:00:00Z", "recordedTo": null },
+          { "id": "S2", "type": "ASSERTION", "subject": "LST-2001", "attribute": "ticker", "value": "BRAV", "source": "DS-B", "validFrom": "2024-12-15", "validTo": null, "recordedFrom": "2024-12-16T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_ASSERTIONS", "parameters": { "subject": "LST-2001", "attribute": "ticker" }, "businessTime": "2025-02-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "MULTIPLE_VALUES", "values": ["BRAV", "BRVO"] } },
+        { "id": "Q2", "queryType": "GET_ASSERTIONS", "parameters": { "subject": "LST-2001", "attribute": "ticker" }, "businessTime": "2024-12-20", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["BRAV"] } },
+        { "id": "Q3", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "LST-2001", "attribute": "ticker" }, "businessTime": "2025-02-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "NO_VALUE", "values": [] }, "note": "Assertions are not mastered values." },
+        { "id": "Q4", "queryType": "GET_ASSERTIONS", "parameters": { "subject": "LST-2001", "attribute": "ticker" }, "businessTime": "2025-02-01", "businessTimeGranularity": "DATE", "knownAt": "2025-01-01T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["BRAV"] }, "note": "DS-A assertion not yet recorded." }
+      ],
+      "temporalRuleIds": ["TMP-014", "TMP-006", "TMP-019"],
+      "lifecycleRefs": [], "eventIds": [],
+      "references": { "principleIds": ["PRN-014", "PRN-015"], "decisionIds": ["ADR-007", "ADR-012"], "aqIds": ["AQ-022"], "modelRefs": ["LE-040", "LE-041", "LA-040-08"], "phase04Scenarios": [] }
+    },
+    {
+      "id": "TSC-019", "title": "Contradictory mastered records (integrity violation)",
+      "narrative": "Two current mastered ticker records for LST-2001 overlap from 2025-01-15 with different values. Unlike concurrent source assertions this violates LC-016 and is reported as a conflict, not resolved by picking a value.",
+      "expectedIntegrityViolations": ["TMP-015"],
+      "fixture": {
+        "defaultGranularity": "DATE",
+        "entities": [ { "id": "LST-2001", "type": "LISTING", "instrument": "INS-1002", "universeRef": true } ],
+        "records": [
+          { "id": "V1", "type": "ATTRIBUTE", "subject": "LST-2001", "attribute": "ticker", "value": "BRVO", "validFrom": "2025-01-01", "validTo": null, "recordedFrom": "2025-01-02T08:00:00Z", "recordedTo": null },
+          { "id": "V2", "type": "ATTRIBUTE", "subject": "LST-2001", "attribute": "ticker", "value": "BRAV", "validFrom": "2025-01-15", "validTo": null, "recordedFrom": "2025-01-16T08:00:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "LST-2001", "attribute": "ticker" }, "businessTime": "2025-02-01", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "CONFLICTING_VALUES", "values": ["BRAV", "BRVO"] } },
+        { "id": "Q2", "queryType": "GET_ATTRIBUTE", "parameters": { "subject": "LST-2001", "attribute": "ticker" }, "businessTime": "2025-01-10", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["BRVO"] } }
+      ],
+      "temporalRuleIds": ["TMP-015", "TMP-014", "TMP-005"],
+      "lifecycleRefs": [], "eventIds": [],
+      "references": { "principleIds": ["PRN-008", "PRN-014"], "decisionIds": ["ADR-014", "ADR-023"], "aqIds": [], "modelRefs": ["LC-016", "PAT-001"], "phase04Scenarios": [] }
+    },
+    {
+      "id": "TSC-020", "title": "Intraday trading suspension with timestamp-granularity business time",
+      "narrative": "TL-2002 is suspended from 09:30:00Z to 10:15:00Z on 2025-04-02. Business validity is timestamp-granular. The suspension was recorded at 09:31:00Z and its end at 10:16:00Z, so recording lags the business event.",
+      "fixture": {
+        "defaultGranularity": "TIMESTAMP",
+        "entities": [ { "id": "TL-2002", "type": "TRADING_LINE", "instrument": "INS-1002", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "LIFECYCLE", "subject": "TL-2002", "state": "ACTIVE", "validFrom": "2020-01-01T00:00:00Z", "validTo": null, "recordedFrom": "2020-01-02T00:00:00Z", "recordedTo": "2025-04-02T09:31:00Z" },
+          { "id": "R2", "type": "LIFECYCLE", "subject": "TL-2002", "state": "ACTIVE", "validFrom": "2020-01-01T00:00:00Z", "validTo": "2025-04-02T09:30:00Z", "recordedFrom": "2025-04-02T09:31:00Z", "recordedTo": null },
+          { "id": "R3", "type": "LIFECYCLE", "subject": "TL-2002", "state": "SUSPENDED", "validFrom": "2025-04-02T09:30:00Z", "validTo": null, "recordedFrom": "2025-04-02T09:31:00Z", "recordedTo": "2025-04-02T10:16:00Z" },
+          { "id": "R4", "type": "LIFECYCLE", "subject": "TL-2002", "state": "SUSPENDED", "validFrom": "2025-04-02T09:30:00Z", "validTo": "2025-04-02T10:15:00Z", "recordedFrom": "2025-04-02T10:16:00Z", "recordedTo": null },
+          { "id": "R5", "type": "LIFECYCLE", "subject": "TL-2002", "state": "ACTIVE", "validFrom": "2025-04-02T10:15:00Z", "validTo": null, "recordedFrom": "2025-04-02T10:16:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-2002" }, "businessTime": "2025-04-02T10:00:00Z", "businessTimeGranularity": "TIMESTAMP", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["SUSPENDED"] } },
+        { "id": "Q2", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-2002" }, "businessTime": "2025-04-02T10:15:00Z", "businessTimeGranularity": "TIMESTAMP", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] } },
+        { "id": "Q3", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-2002" }, "businessTime": "2025-04-02T09:29:59Z", "businessTimeGranularity": "TIMESTAMP", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] } },
+        { "id": "Q4", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-2002" }, "businessTime": "2025-04-02T10:00:00Z", "businessTimeGranularity": "TIMESTAMP", "knownAt": "2025-04-02T09:30:30Z", "expected": { "outcome": "VALUE", "values": ["ACTIVE"] }, "note": "Recording latency: at 09:30:30Z the enterprise did not yet know of the suspension." }
+      ],
+      "temporalRuleIds": ["TMP-004", "TMP-001", "TMP-006", "TMP-021"],
+      "lifecycleRefs": ["LCT-TL-03", "LCT-TL-04"], "eventIds": ["CAE-020"],
+      "references": { "principleIds": ["PRN-012", "PRN-002"], "decisionIds": ["ADR-019", "ADR-021"], "aqIds": ["AQ-019"], "modelRefs": ["PAT-001", "LE-039"], "phase04Scenarios": [] }
+    },
+    {
+      "id": "TSC-021", "title": "Date-granularity query against timestamp-granularity fact",
+      "narrative": "A caller asks for the state of TL-2002 on the business date 2025-04-02 although the stored facts are timestamp-granular. A date is not silently converted to a UTC instant, so the evaluation reports insufficient context.",
+      "fixture": {
+        "defaultGranularity": "TIMESTAMP",
+        "entities": [ { "id": "TL-2002", "type": "TRADING_LINE", "instrument": "INS-1002", "universeRef": true } ],
+        "records": [
+          { "id": "R1", "type": "LIFECYCLE", "subject": "TL-2002", "state": "ACTIVE", "validFrom": "2020-01-01T00:00:00Z", "validTo": "2025-04-02T09:30:00Z", "recordedFrom": "2025-04-02T09:31:00Z", "recordedTo": null },
+          { "id": "R2", "type": "LIFECYCLE", "subject": "TL-2002", "state": "SUSPENDED", "validFrom": "2025-04-02T09:30:00Z", "validTo": "2025-04-02T10:15:00Z", "recordedFrom": "2025-04-02T10:16:00Z", "recordedTo": null }
+        ]
+      },
+      "queries": [
+        { "id": "Q1", "queryType": "GET_LIFECYCLE", "parameters": { "subject": "TL-2002" }, "businessTime": "2025-04-02", "businessTimeGranularity": "DATE", "knownAt": "2026-12-10T00:00:00Z", "expected": { "outcome": "INSUFFICIENT_CONTEXT", "values": [] }, "note": "A declared market calendar and time zone mapping would be required (AQ-019)." }
+      ],
+      "temporalRuleIds": ["TMP-004"],
+      "lifecycleRefs": [], "eventIds": ["CAE-020"],
+      "references": { "principleIds": ["PRN-012"], "decisionIds": ["ADR-019"], "aqIds": ["AQ-019"], "modelRefs": ["PAT-001"], "phase04Scenarios": [] }
+    }
+  ]
+}

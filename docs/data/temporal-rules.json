@@ -1,0 +1,212 @@
+{
+  "document": {
+    "id": "TEMPORAL-RULES",
+    "title": "Proposed temporal rules for enterprise instrument reference data",
+    "phase": "05",
+    "status": "Proposed",
+    "statusNote": "All rules are proposed architecture conventions pending validation. None is an established standard and none claims standards compliance. Model IDs refer to models/conceptual/conceptual-model.json (CE/CR/CG/CC) and models/logical/logical-model.json (LE/LA/LR/LG/LC/PAT/CL). Principle IDs refer to architecture/principles.md. ADR IDs refer to decisions/decision-register.md. AQ IDs refer to architecture/open-questions.md.",
+    "relatedAssumptions": ["AQ-019", "AQ-009", "AQ-023", "AQ-028"]
+  },
+  "conventions": {
+    "intervalConvention": {
+      "id": "CNV-01",
+      "name": "Half-open interval",
+      "statement": "A validity interval [validFrom, validTo) includes validFrom and excludes validTo. A fact is effective at business time T when validFrom <= T and (validTo is absent or T < validTo).",
+      "status": "Proposed (ADR-018)"
+    },
+    "openEndedRepresentation": {
+      "id": "CNV-02",
+      "name": "Open-ended validity",
+      "statement": "Open-ended validity is represented logically by the absence of validTo (or recordedTo). It is not represented by a sentinel such as 9999-12-31. Physical representation is outside this architecture.",
+      "status": "Proposed (ADR-018)"
+    },
+    "timeDimensions": [
+      { "id": "TD-01", "name": "Business effective time", "kind": "BUSINESS", "modelElements": ["PAT-001 validFrom", "PAT-001 validTo"], "definition": "When a fact is true in the business domain. Expressed as a business date or a business timestamp according to the declared granularity." },
+      { "id": "TD-02", "name": "System recorded time", "kind": "TECHNICAL", "modelElements": ["PAT-001 recordedFrom", "PAT-001 recordedTo"], "definition": "The interval during which the enterprise held a record as its belief. Always a timestamp, assigned by the enterprise, never supplied by a source." },
+      { "id": "TD-03", "name": "Source observation time", "kind": "TECHNICAL", "modelElements": [], "definition": "When the source says it observed or determined a fact. Context for provenance only; never substitutes for TD-01 or TD-02.", "modelGap": "GAP-T1" },
+      { "id": "TD-04", "name": "Source publication time", "kind": "TECHNICAL", "modelElements": [], "definition": "When the source published or released the assertion. Context for provenance only.", "modelGap": "GAP-T1" },
+      { "id": "TD-05", "name": "Ingestion time", "kind": "TECHNICAL", "modelElements": [], "definition": "When the enterprise received the assertion. Usually earlier than or equal to the recordedFrom of any record derived from it.", "modelGap": "GAP-T1" },
+      { "id": "TD-06", "name": "Source effective time", "kind": "BUSINESS", "modelElements": ["LA-040-08 sourceEffectiveDate"], "definition": "The business effective date asserted by the source. A claim, not mastered truth." }
+    ],
+    "granularity": {
+      "id": "CNV-03",
+      "values": ["DATE", "TIMESTAMP"],
+      "statement": "Every temporal fact declares its business-time granularity. Date-granularity facts are compared with business dates; timestamp-granularity facts are compared with instants carrying an explicit offset or UTC. A comparison between different granularities is not performed implicitly (TMP-004).",
+      "status": "Provisional pending AQ-019"
+    },
+    "timestampRepresentation": {
+      "id": "CNV-04",
+      "statement": "System and timestamp-granularity values in the scenario fixtures use fixed UTC instants in the form YYYY-MM-DDThh:mm:ssZ so that comparisons are deterministic. This is a fixture convention, not a mandated interchange format.",
+      "status": "Proposed"
+    },
+    "queryContract": {
+      "id": "CNV-05",
+      "statement": "A temporal query is defined by (businessTime, businessTimeGranularity, knownAt). Both times are supplied by the caller. The evaluation of rules never reads a system clock; 'current' means the caller supplies the current business time and the latest knowledge time.",
+      "status": "Proposed"
+    }
+  },
+  "rules": [
+    {
+      "id": "TMP-001", "title": "Validity interval boundaries", "area": "VALIDITY_INTERVAL",
+      "scope": ["PAT-001 records", "all bitemporal entities"],
+      "semantics": "Business validity is the half-open interval [validFrom, validTo). Adjacent records for the same fact meet when the validTo of one equals the validFrom of the next, with no gap and no overlap. A source expressing an inclusive 'last day' value is converted by the ingesting process to an exclusive end only under an explicit, recorded conversion rule for that source and granularity.",
+      "assumptions": ["Inclusive-end conversion is source-specific and not assumed from the data alone.", "The Phase 04 synthetic ticker history records validTo '2024-06-30' with inclusive-style meaning; this is reconciled as a convention difference, not changed (see GAP-T4)."],
+      "modelIds": ["PAT-001", "LC-015", "LA-010-01"], "principleIds": ["PRN-012", "PRN-011"], "decisionIds": ["ADR-018", "ADR-006"], "aqIds": ["AQ-019"]
+    },
+    {
+      "id": "TMP-002", "title": "Open-ended validity", "area": "OPEN_ENDED_VALIDITY",
+      "scope": ["validTo", "recordedTo"],
+      "semantics": "An absent validTo means the fact has no known end of business validity as at the knowledge time; it does not assert permanence. An absent recordedTo means the record is current in the enterprise's belief. Open ends are represented logically as absence, not as a sentinel date.",
+      "assumptions": ["Physical storage may represent absence however it chooses, provided logical semantics hold."],
+      "modelIds": ["PAT-001"], "principleIds": ["PRN-012", "PRN-017"], "decisionIds": ["ADR-018"], "aqIds": []
+    },
+    {
+      "id": "TMP-003", "title": "Interval well-formedness", "area": "VALIDITY_INTERVAL",
+      "scope": ["validFrom/validTo", "recordedFrom/recordedTo"],
+      "semantics": "When present, validTo is strictly later than validFrom and recordedTo is strictly later than recordedFrom. Zero-length intervals are not permitted; a fact that never held is not recorded as a fact.",
+      "assumptions": [],
+      "modelIds": ["LC-015", "PAT-001"], "principleIds": ["PRN-012"], "decisionIds": ["ADR-018"], "aqIds": []
+    },
+    {
+      "id": "TMP-004", "title": "Explicit business-time granularity and no silent conversion", "area": "GRANULARITY",
+      "scope": ["business time comparisons"],
+      "semantics": "A fact and a query each carry a granularity. If they differ, the evaluation returns INSUFFICIENT_CONTEXT unless a declared, recorded mapping rule (for example a market calendar and time zone for the relevant market) is supplied. A business date is never silently converted to a UTC timestamp, and a timestamp is never silently truncated to a date.",
+      "assumptions": ["Time zone and calendar conventions per market are unresolved (AQ-019).", "Whether a single granularity per attribute is enough is unresolved."],
+      "modelIds": ["PAT-001", "LC-015", "LC-016"], "principleIds": ["PRN-012", "PRN-017"], "decisionIds": ["ADR-019"], "aqIds": ["AQ-019"]
+    },
+    {
+      "id": "TMP-005", "title": "Effective-time filtering", "area": "EFFECTIVE_FILTER",
+      "scope": ["historical and current queries"],
+      "semantics": "Given business time T, a record is selected when validFrom <= T and (validTo absent or T < validTo), under TMP-001 and TMP-004.",
+      "assumptions": [],
+      "modelIds": ["PAT-001"], "principleIds": ["PRN-012"], "decisionIds": ["ADR-018", "ADR-020"], "aqIds": []
+    },
+    {
+      "id": "TMP-006", "title": "Recorded-time filtering", "area": "RECORDED_FILTER",
+      "scope": ["knowledge-time queries"],
+      "semantics": "Given knowledge time K, a record is selected when recordedFrom <= K and (recordedTo absent or K < recordedTo). The result reproduces what the enterprise believed at K, including beliefs later corrected.",
+      "assumptions": ["Recorded time is assigned by the enterprise and is monotonic per record lineage."],
+      "modelIds": ["PAT-001", "PAT-002"], "principleIds": ["PRN-012", "PRN-011"], "decisionIds": ["ADR-020", "ADR-023"], "aqIds": []
+    },
+    {
+      "id": "TMP-007", "title": "Current-state selection", "area": "CURRENT_STATE",
+      "scope": ["current queries"],
+      "semantics": "Current state is the combination of TMP-005 at the caller-supplied business 'now' and TMP-006 at the latest knowledge time (equivalently recordedTo absent). It is a special case of the general query, not a separate data structure. Future-dated records are excluded from current state until their validFrom is reached.",
+      "assumptions": ["The caller supplies business 'now' (CNV-05); the timezone or calendar used to derive it is outside this rule."],
+      "modelIds": ["PAT-001"], "principleIds": ["PRN-012"], "decisionIds": ["ADR-020"], "aqIds": ["AQ-019"]
+    },
+    {
+      "id": "TMP-008", "title": "Historical identity resolution", "area": "HISTORICAL_RESOLUTION",
+      "scope": ["identity resolution requests"],
+      "semantics": "Identity resolution applies TMP-005 and TMP-006 to identifier assignments (LE-010) before matching. A value that has no visible assignment at (T, K) yields NOT_FOUND for that point in time even if it was assigned at another time. Terminated or retired identities remain resolvable at times when the assignment was effective. Historical resolution is a temporal query characteristic, not a separate outcome.",
+      "assumptions": ["Lifecycle policy (active only versus include terminated) is provisional (AQ-009)."],
+      "modelIds": ["LE-010", "LA-010-05", "PAT-001"], "principleIds": ["PRN-011", "PRN-012", "PRN-005"], "decisionIds": ["ADR-015", "ADR-020"], "aqIds": ["AQ-009", "AQ-019"]
+    },
+    {
+      "id": "TMP-009", "title": "Retrospective correction", "area": "CORRECTION",
+      "scope": ["any bitemporal record"],
+      "semantics": "A retrospective correction never updates or deletes a record. The superseded record is closed in recorded time (recordedTo = correction time) and a replacement record with the corrected business validity is inserted with recordedFrom = correction time. Queries with K before the correction reproduce the earlier belief; queries with K at or after it show the corrected belief.",
+      "assumptions": ["Corrections carry evidence and a reason in provenance (LE-041)."],
+      "modelIds": ["PAT-001", "PAT-002", "LE-041"], "principleIds": ["PRN-011", "PRN-012", "PRN-014"], "decisionIds": ["ADR-023", "ADR-006", "ADR-007"], "aqIds": []
+    },
+    {
+      "id": "TMP-010", "title": "Late-arriving reference data", "area": "LATE_DATA",
+      "scope": ["records whose recordedFrom is later than validFrom"],
+      "semantics": "Data arriving after its business effective date is recorded with its true business validity and a recordedFrom equal to the time the enterprise recorded it. It does not alter results for K earlier than recordedFrom. Late arrival is not backdated in system time.",
+      "assumptions": ["Downstream restatement or notification of affected consumers is out of scope."],
+      "modelIds": ["PAT-001", "LE-010"], "principleIds": ["PRN-012", "PRN-011"], "decisionIds": ["ADR-020", "ADR-023"], "aqIds": []
+    },
+    {
+      "id": "TMP-011", "title": "Future-dated data", "area": "FUTURE_DATED",
+      "scope": ["records whose validFrom is later than recordedFrom"],
+      "semantics": "A record may be recorded before its validFrom. It is not visible at business times earlier than validFrom, but is visible to a query with business time at or after validFrom and K at or after recordedFrom. A future-dated record can be superseded (TMP-009) before it becomes effective.",
+      "assumptions": ["Announced-but-unconfirmed changes may be held as lifecycle PLANNED or as source assertions rather than mastered facts."],
+      "modelIds": ["PAT-001", "LE-010"], "principleIds": ["PRN-012"], "decisionIds": ["ADR-020"], "aqIds": ["AQ-009"]
+    },
+    {
+      "id": "TMP-012", "title": "Identifier retirement", "area": "IDENTIFIER_RETIREMENT",
+      "scope": ["identifier assignments"],
+      "semantics": "Retiring an identifier assignment closes its business validity (validTo) and updates its status; it never deletes it. The assignment remains resolvable at business times before validTo. Retirement of an assignment does not retire the identified entity, and termination of an entity does not by itself end its identifier assignments (TMP-013 and the lifecycle model).",
+      "assumptions": ["Whether an allocation authority withdraws an identifier on termination is scheme-specific and requires verification.", "Status values RETIRED and PENDING extend CL-08 (GAP-T3)."],
+      "modelIds": ["LE-010", "LA-010-06", "CL-08"], "principleIds": ["PRN-004", "PRN-011"], "decisionIds": ["ADR-003", "ADR-021"], "aqIds": ["AQ-023", "AQ-009"]
+    },
+    {
+      "id": "TMP-013", "title": "Identifier reuse", "area": "IDENTIFIER_REUSE",
+      "scope": ["identifier values within a namespace"],
+      "semantics": "The same value in the same namespace may be assigned to different targets at disjoint business times. Each assignment is a separate record with its own validity. A request without business time that would match several non-overlapping historical assignments must not choose one silently; the caller supplies business time or receives AMBIGUOUS. Overlapping validity for a value in a namespace declared exclusive is a conflict (TMP-015).",
+      "assumptions": ["Whether a given scheme permits reuse is scheme-specific and unverified (AQ-023, AQ-005)."],
+      "modelIds": ["LE-010", "LA-010-02", "LA-010-03", "LC-011"], "principleIds": ["PRN-004", "PRN-008", "PRN-011"], "decisionIds": ["ADR-003", "ADR-014", "ADR-015"], "aqIds": ["AQ-023", "AQ-005"]
+    },
+    {
+      "id": "TMP-014", "title": "Overlapping assertions", "area": "OVERLAPPING_ASSERTIONS",
+      "scope": ["source assertions (LE-040)"],
+      "semantics": "Source assertions are claims. Several sources may assert different values for the same subject and attribute over overlapping business time; this is legitimate concurrent evidence, not an integrity violation. Assertions are retained and returned together with provenance. Only a mastered record (TMP-015) is expected to be single-valued.",
+      "assumptions": ["Attribute-level source authority and survivorship rules decide the mastered value (PRN-015) and are not defined here."],
+      "modelIds": ["LE-040", "LE-041", "LA-040-08"], "principleIds": ["PRN-014", "PRN-015"], "decisionIds": ["ADR-007", "ADR-012"], "aqIds": ["AQ-022"]
+    },
+    {
+      "id": "TMP-015", "title": "Conflicting mastered assignments", "area": "MASTERED_CONFLICT",
+      "scope": ["mastered attribute, lifecycle and assignment records"],
+      "semantics": "For a single-valued mastered fact, current records for one subject and attribute do not overlap in business validity (LC-016). Visible overlapping records with different values at (T, K) are a mastered conflict and are reported as CONFLICTING values, not resolved by choosing one. Identifier assignments are not assumed mutually exclusive: the same target may hold many identifiers, and one value may be assigned to several targets only where the namespace is declared non-exclusive.",
+      "assumptions": ["Exclusivity is a property of a namespace and is not known for any scheme (AQ-005)."],
+      "modelIds": ["LC-016", "LC-011", "LE-010"], "principleIds": ["PRN-008", "PRN-007", "PRN-014"], "decisionIds": ["ADR-014", "ADR-003"], "aqIds": ["AQ-005", "AQ-023"]
+    },
+    {
+      "id": "TMP-016", "title": "Temporal referential integrity", "area": "REFERENTIAL_INTEGRITY",
+      "scope": ["polymorphic targets, listings, trading lines, relationships"],
+      "semantics": "A record that references another entity (assignment target, listing's instrument, trading line's listing or instrument, relationship ends) references the persistent business identity, not a record version. The referenced identity must exist in the enterprise's belief at the referencing record's recordedFrom. Referencing a business time outside the referenced entity's lifecycle is permitted but flagged for review, because identifiers and relationships may legitimately outlive termination.",
+      "assumptions": ["Polymorphic reference integrity remains rule-based (AQ-020)."],
+      "modelIds": ["LE-010", "LA-010-04", "LA-010-05", "LE-038", "LE-039", "LE-029"], "principleIds": ["PRN-003", "PRN-011"], "decisionIds": ["ADR-002", "ADR-021"], "aqIds": ["AQ-020"]
+    },
+    {
+      "id": "TMP-017", "title": "Historical merge", "area": "MERGE",
+      "scope": ["identity merge events"],
+      "semantics": "A merge is a recorded event with original identities, a surviving identity, business effective time, recorded time, evidence and stewardship approval. Before the merge's effective time or knowledge time, original identities resolve to themselves; afterwards they resolve to the survivor, with the original identity reported as the resolved-via identity. Original identities and their history are not deleted.",
+      "assumptions": ["A merge event entity does not exist in the canonical models (GAP-T2, AQ-028).", "Merged-away identities resolve to the survivor by default; this is a proposed choice."],
+      "modelIds": ["LE-013", "LE-010", "LE-041"], "principleIds": ["PRN-003", "PRN-011", "PRN-014"], "decisionIds": ["ADR-016", "ADR-023"], "aqIds": ["AQ-028"]
+    },
+    {
+      "id": "TMP-018", "title": "Historical unmerge", "area": "UNMERGE",
+      "scope": ["identity unmerge events"],
+      "semantics": "An unmerge supersedes a merge in recorded time: the merge record is closed (recordedTo = unmerge time) and an unmerge event is recorded with evidence and approval. Queries with K before the unmerge reproduce the merged belief; queries at or after it do not. Where the merge was incorrect from the start, its business effective time is treated as never having applied for knowledge times at or after the unmerge.",
+      "assumptions": ["Re-pointing of identifier assignments and relationships made while merged is a stewardship procedure not specified here (AQ-028)."],
+      "modelIds": ["LE-013", "LE-010", "LE-041"], "principleIds": ["PRN-011", "PRN-014"], "decisionIds": ["ADR-016", "ADR-023"], "aqIds": ["AQ-028"]
+    },
+    {
+      "id": "TMP-019", "title": "Source and technical timestamps are not business or recorded time", "area": "SOURCE_TIMES",
+      "scope": ["observation, publication and ingestion times"],
+      "semantics": "Source observation, source publication and ingestion times are provenance context. They never replace business effective time or system recorded time, and are not used to filter business validity. System recorded time is assigned by the enterprise, not accepted from the source.",
+      "assumptions": ["The canonical models carry only a source effective date (LA-040-08); other source times are not modelled (GAP-T1)."],
+      "modelIds": ["LE-040", "LA-040-08", "LE-041"], "principleIds": ["PRN-012", "PRN-014"], "decisionIds": ["ADR-007", "ADR-020"], "aqIds": ["AQ-022"]
+    },
+    {
+      "id": "TMP-020", "title": "Succession relationship temporality", "area": "SUCCESSION",
+      "scope": ["instrument relationships of type SUCCESSION or REPLACEMENT"],
+      "semantics": "A succession relationship is a bitemporal record whose business validity starts at the effective date of the event. It is returned as related-identity information and is never followed automatically by identifier resolution. Cardinality is not restricted to one-to-one: one predecessor may have several successors and several predecessors may have one successor (AQ-017). Succession is not identity merge.",
+      "assumptions": ["Succession cardinality and whether partial successions are modelled is unresolved (AQ-017, AQ-002)."],
+      "modelIds": ["LE-029", "LA-029-02", "LA-029-03", "LA-029-04", "CL-14", "CR-023"], "principleIds": ["PRN-013", "PRN-011"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": ["AQ-002", "AQ-017"]
+    },
+    {
+      "id": "TMP-021", "title": "Lifecycle state intervals", "area": "LIFECYCLE",
+      "scope": ["lifecycle status records per instrument, listing, trading line, assignment"],
+      "semantics": "Lifecycle status is a bitemporal single-valued fact per entity. State intervals for one entity do not overlap for the same knowledge time; transitions are the boundaries between adjacent intervals and must be permitted by the lifecycle model for that entity kind. Termination of one entity kind does not imply termination of another.",
+      "assumptions": ["Lifecycle states are provisional (AQ-009)."],
+      "modelIds": ["LA-013-04", "LA-038-05", "LA-039-07", "CL-12", "LC-016"], "principleIds": ["PRN-002", "PRN-011", "PRN-012"], "decisionIds": ["ADR-021", "ADR-009"], "aqIds": ["AQ-009"]
+    },
+    {
+      "id": "TMP-022", "title": "Caller-supplied time in results", "area": "DETERMINISM",
+      "scope": ["identity resolution results, examples and tests"],
+      "semantics": "Results carry the business time, granularity and knowledge time actually applied. Expected results in examples use fixed times; no result depends on the evaluator's clock.",
+      "assumptions": [],
+      "modelIds": ["PAT-001"], "principleIds": ["PRN-012", "PRN-018"], "decisionIds": ["ADR-015", "ADR-020"], "aqIds": []
+    }
+  ],
+  "modelGaps": [
+    { "id": "GAP-T1", "description": "Source observation, source publication and ingestion times are not modelled; LE-040 carries only sourceEffectiveDate and PAT-001 recorded times.", "related": ["LE-040", "TMP-019"] },
+    { "id": "GAP-T2", "description": "No merge or unmerge event entity, no survivor/original-identity relation, no stewardship approval entity.", "related": ["TMP-017", "TMP-018", "AQ-028"] },
+    { "id": "GAP-T3", "description": "CL-08 assignment status lacks RETIRED and PENDING; CL-12 lifecycle status lacks distinct terminal states and termination reason; no lifecycle code list for source identity mappings (CANDIDATE, REJECTED).", "related": ["CL-08", "CL-12", "TMP-012", "TMP-021"] },
+    { "id": "GAP-T4", "description": "No business-time granularity attribute or time-zone/calendar attribute; PAT-001 datatype for validFrom/validTo is Date only. Phase 04 ticker history uses an inclusive-style validTo.", "related": ["PAT-001", "TMP-001", "TMP-004", "AQ-019"] },
+    { "id": "GAP-T5", "description": "No lifecycle transition entity or event-to-transition link; the corporate action entity has no explicit effective-time versus announcement-time attributes beyond provisional attributes.", "related": ["LE-030", "LE-031"] },
+    { "id": "GAP-T6", "description": "No namespace attribute declaring whether identifier values are exclusive across targets or may be reused.", "related": ["LE-009", "TMP-013", "TMP-015", "AQ-005", "AQ-023"] }
+  ]
+}

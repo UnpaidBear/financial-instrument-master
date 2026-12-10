@@ -1,0 +1,330 @@
+{
+  "catalogue": {
+    "id": "IDP-FIM",
+    "title": "Identification pattern catalogue",
+    "status": "PROPOSED",
+    "phase": "04",
+    "purpose": "Candidate identification patterns (CE-031 / LE-011, LE-012). A pattern is a declared way of presenting inputs to identity resolution. No pattern is asserted to be a universally unique key; uniquenessExpectation is an expectation to be evidenced, never a guarantee.",
+    "verificationPolicy": "Scheme behaviour is inherited from identifier-schemes.json and is unverified. Patterns are enterprise design proposals, not standards.",
+    "patternClasses": {
+      "DIRECT_IDENTIFIER": "A single namespaced identifier is matched against assignments.",
+      "CONTEXTUAL_COMPOSITE": "A namespaced identifier is matched directly; additional components are contextual filters over candidate market representations. Filters never confer identity.",
+      "SOURCE_QUALIFIED": "A source-system identifier matched only within its source namespace.",
+      "ECONOMIC_TERMS": "Candidates are proposed from comparing economic terms. Never a direct identifier match."
+    },
+    "matchModes": ["DIRECT_MATCH", "CONTEXTUAL_FILTER", "ECONOMIC_TERM"],
+    "countryRoles": ["MARKET_COUNTRY", "COUNTRY_OF_ISSUE", "ISSUER_DOMICILE", "COUNTRY_OF_RISK"],
+    "currencyRoles": ["TRADING_CURRENCY", "DENOMINATION_CURRENCY", "SETTLEMENT_CURRENCY", "COUPON_CURRENCY", "FUND_BASE_CURRENCY"],
+    "commonRules": [
+      { "id": "RUL-001", "text": "Supplied identifier values are normalised and validated per scheme before matching; failure yields INVALID_IDENTIFIER. Normalisation preserves the originally supplied value." },
+      { "id": "RUL-002", "text": "A value is matched only within its declared namespace and, where relevant, its declared target level." },
+      { "id": "RUL-003", "text": "Matching uses assignments valid at the requested business time and known at the requested system knowledge time." },
+      { "id": "RUL-004", "text": "Contextual components filter candidates; they do not create identity. A context attribute is always supplied with an explicit role." },
+      { "id": "RUL-005", "text": "Traversal from the matched level to the requested target level follows model relationships. Upward traversal is permitted where the relationship is functional. Downward traversal yields a candidate set." },
+      { "id": "RUL-006", "text": "If more than one valid candidate remains, the outcome is AMBIGUOUS. A candidate is never silently selected." },
+      { "id": "RUL-007", "text": "Multiple supplied identifiers are resolved independently; if their candidate sets are disjoint the outcome is CONFLICTING_IDENTIFIERS." },
+      { "id": "RUL-008", "text": "Economic-term matching and matches via suspect assignments yield at most PROVISIONAL_MATCH." },
+      { "id": "RUL-009", "text": "Returned identifier values are filtered by the caller's entitlements." }
+    ]
+  },
+  "patterns": [
+    {
+      "id": "IDP-001", "code": "ISIN", "name": "ISIN",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-001", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "INSTRUMENT", "alternativeTargets": ["LISTING", "TRADING_LINE"],
+      "alternativeTargetNote": "Reachable only by explicit downward traversal; usually AMBIGUOUS without context.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "CONDITIONALLY_UNIQUE", "text": "At most one instrument per ISIN at a point in time; not guaranteed." },
+      "potentialAmbiguity": "Many listings and trading lines per instrument; quality defects.",
+      "temporalRequirements": "Business time and system knowledge time apply to the assignment.",
+      "schemeIds": ["SCH-001"], "modelIds": ["CE-001", "CE-020", "LE-010", "LE-013"], "decisionIds": ["ADR-004", "ADR-013"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-002", "code": "SEDOL", "name": "SEDOL",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-002", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "LISTING", "alternativeTargets": ["TRADING_LINE", "INSTRUMENT"],
+      "alternativeTargetNote": "Declared level per namespace assignment (GAP-02). INSTRUMENT is reached by upward traversal.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "UNVERIFIED", "text": "Unverified." },
+      "potentialAmbiguity": "Level differs by market; reassignment.",
+      "temporalRequirements": "Business and system time required for correction handling.",
+      "schemeIds": ["SCH-002"], "modelIds": ["CE-017", "CE-018", "CE-020", "LE-010", "LE-038"], "decisionIds": ["ADR-004", "ADR-015"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-003", "code": "CUSIP", "name": "CUSIP",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-003", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "INSTRUMENT", "alternativeTargets": [],
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003"],
+      "uniquenessExpectation": { "status": "CONDITIONALLY_UNIQUE", "text": "Expected unique at instrument level; unverified." },
+      "potentialAmbiguity": "Embedded-in-ISIN confusion; reassignment.",
+      "temporalRequirements": "Assignment validity required.",
+      "schemeIds": ["SCH-003"], "modelIds": ["CE-001", "LE-010", "LE-013"], "decisionIds": ["ADR-004"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-004", "code": "CINS", "name": "CINS",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-004", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "INSTRUMENT", "alternativeTargets": [],
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003"],
+      "uniquenessExpectation": { "status": "UNVERIFIED", "text": "Namespace relationship to CUSIP unverified." },
+      "potentialAmbiguity": "Mistaken for CUSIP when namespace is omitted.",
+      "temporalRequirements": "Assignment validity required.",
+      "schemeIds": ["SCH-004"], "modelIds": ["CE-001", "CE-021", "LE-009", "LE-010"], "decisionIds": ["ADR-004"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-005", "code": "FIGI", "name": "FIGI",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-005", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "TRADING_LINE", "alternativeTargets": ["LISTING", "INSTRUMENT"],
+      "alternativeTargetNote": "Reached by upward traversal only.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-005"],
+      "uniquenessExpectation": { "status": "CONDITIONALLY_UNIQUE", "text": "Expected unique at its level; unverified." },
+      "potentialAmbiguity": "Level confusion with FIGI variants.",
+      "temporalRequirements": "Assignment validity required.",
+      "schemeIds": ["SCH-005"], "modelIds": ["CE-018", "LE-039", "LE-010"], "decisionIds": ["ADR-004"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-006", "code": "COMPOSITE_FIGI", "name": "Composite FIGI",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-006", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "LISTING", "alternativeTargets": ["INSTRUMENT"],
+      "alternativeTargetNote": "PROVISIONAL because the grouping concept is missing from the model (GAP-01, AQ-025).",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-008"],
+      "uniquenessExpectation": { "status": "UNVERIFIED", "text": "Unverified." },
+      "potentialAmbiguity": "No exact enterprise counterpart.",
+      "temporalRequirements": "Assignment validity required.",
+      "schemeIds": ["SCH-006"], "modelIds": ["CE-017", "LE-038"], "decisionIds": ["ADR-004", "ADR-014"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-007", "code": "SHARE_CLASS_FIGI", "name": "Share Class FIGI",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-007", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "INSTRUMENT", "alternativeTargets": ["LISTING", "TRADING_LINE"],
+      "alternativeTargetNote": "Downward traversal; usually AMBIGUOUS.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "UNVERIFIED", "text": "Unverified." },
+      "potentialAmbiguity": "Relation to share class concepts unverified.",
+      "temporalRequirements": "Assignment validity required.",
+      "schemeIds": ["SCH-007"], "modelIds": ["CE-001", "CE-009", "CE-010", "LE-010"], "decisionIds": ["ADR-004"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-008", "code": "RIC", "name": "RIC",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-008", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "TRADING_LINE", "alternativeTargets": ["LISTING", "INSTRUMENT"],
+      "alternativeTargetNote": "Declared per namespace assignment.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-005"],
+      "uniquenessExpectation": { "status": "UNVERIFIED", "text": "Unverified; possible reuse." },
+      "potentialAmbiguity": "Embedded fragments must not be parsed.",
+      "temporalRequirements": "Validity period essential.",
+      "schemeIds": ["SCH-008"], "modelIds": ["CE-018", "LE-039", "LE-010"], "decisionIds": ["ADR-004", "ADR-017"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-009", "code": "ISIN_MARKET_COUNTRY", "name": "ISIN + market country",
+      "patternClass": "CONTEXTUAL_COMPOSITE",
+      "components": [
+        { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-001", "mandatory": true, "matchMode": "DIRECT_MATCH" },
+        { "role": "marketCountry", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "COUNTRY", "countryRole": "MARKET_COUNTRY", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER" }
+      ],
+      "intendedTarget": "LISTING", "alternativeTargets": ["TRADING_LINE"],
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-004", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "NOT_UNIQUE", "text": "Several venues or segments may share a market country; candidate pattern only." },
+      "potentialAmbiguity": "Multiple listings per country. Issuer domicile or country of issue must not be substituted for market country.",
+      "temporalRequirements": "Venue market country relationship validity (LE-036) required.",
+      "schemeIds": ["SCH-001"], "modelIds": ["CE-017", "CE-030", "LE-036", "LC-011"], "decisionIds": ["ADR-004", "ADR-013"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-010", "code": "ISIN_MARKET_COUNTRY_TRADING_CCY", "name": "ISIN + market country + trading currency",
+      "patternClass": "CONTEXTUAL_COMPOSITE",
+      "components": [
+        { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-001", "mandatory": true, "matchMode": "DIRECT_MATCH" },
+        { "role": "marketCountry", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "COUNTRY", "countryRole": "MARKET_COUNTRY", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER" },
+        { "role": "tradingCurrency", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "CURRENCY", "currencyRole": "TRADING_CURRENCY", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER" }
+      ],
+      "intendedTarget": "TRADING_LINE", "alternativeTargets": [],
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-004", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "NOT_UNIQUE", "text": "Not declared universally unique (LC-011). Multiple venues in one country can quote the same currency." },
+      "potentialAmbiguity": "Two lines in the same country and currency on different venues or segments.",
+      "temporalRequirements": "Line lifecycle and validity at the requested time.",
+      "schemeIds": ["SCH-001"], "modelIds": ["CE-018", "LE-039", "LE-036", "LC-011"], "decisionIds": ["ADR-004", "ADR-014"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-011", "code": "ISIN_OPERATING_MIC", "name": "ISIN + operating MIC",
+      "patternClass": "CONTEXTUAL_COMPOSITE",
+      "components": [
+        { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-001", "mandatory": true, "matchMode": "DIRECT_MATCH" },
+        { "role": "operatingMic", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "MIC", "micKind": "OPERATING", "schemeId": "SCH-013", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER" }
+      ],
+      "intendedTarget": "LISTING", "alternativeTargets": ["TRADING_LINE"],
+      "alternativeTargetNote": "Trading line only when exactly one line remains; otherwise AMBIGUOUS.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-004", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "CONDITIONALLY_UNIQUE", "text": "One listing per instrument and operating venue is expected but not assumed." },
+      "potentialAmbiguity": "Segment-level or multi-currency lines under one operating MIC.",
+      "temporalRequirements": "Listing validity at the requested time.",
+      "schemeIds": ["SCH-001", "SCH-013"], "modelIds": ["CE-017", "CE-015", "CC-010", "LE-038", "LE-035"], "decisionIds": ["ADR-004", "ADR-009"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-012", "code": "ISIN_SEGMENT_MIC", "name": "ISIN + segment MIC",
+      "patternClass": "CONTEXTUAL_COMPOSITE",
+      "components": [
+        { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-001", "mandatory": true, "matchMode": "DIRECT_MATCH" },
+        { "role": "segmentMic", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "MIC", "micKind": "SEGMENT", "schemeId": "SCH-013", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER" }
+      ],
+      "intendedTarget": "LISTING", "alternativeTargets": ["TRADING_LINE"],
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-004", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "CONDITIONALLY_UNIQUE", "text": "Not assumed unique; segment mapping to listing is unresolved (AQ-007)." },
+      "potentialAmbiguity": "Whether admission is per segment or per venue is unresolved.",
+      "temporalRequirements": "Segment and listing validity.",
+      "schemeIds": ["SCH-001", "SCH-013"], "modelIds": ["CE-016", "CE-017", "LE-037", "LE-038"], "decisionIds": ["ADR-004", "ADR-009"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-013", "code": "ISIN_MIC_TRADING_CCY", "name": "ISIN + MIC + trading currency",
+      "patternClass": "CONTEXTUAL_COMPOSITE",
+      "components": [
+        { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-001", "mandatory": true, "matchMode": "DIRECT_MATCH" },
+        { "role": "mic", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "MIC", "micKind": "OPERATING_OR_SEGMENT", "schemeId": "SCH-013", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER", "note": "The kind of MIC supplied must be stated by the caller; an operating MIC matches all segments beneath it." },
+        { "role": "tradingCurrency", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "CURRENCY", "currencyRole": "TRADING_CURRENCY", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER" }
+      ],
+      "intendedTarget": "TRADING_LINE", "alternativeTargets": [],
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-004", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "CONDITIONALLY_UNIQUE", "text": "Not declared universally unique (LC-011); an operating MIC covering several segments can leave more than one line." },
+      "potentialAmbiguity": "Several segments of one operating MIC quoting one currency; multiple lines of different line types.",
+      "temporalRequirements": "Line validity and lifecycle at the requested time.",
+      "schemeIds": ["SCH-001", "SCH-013"], "modelIds": ["CE-018", "CE-015", "CE-016", "CC-010", "LE-039", "LC-011"], "decisionIds": ["ADR-004", "ADR-009", "ADR-014"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-014", "code": "TICKER_MIC", "name": "Ticker + MIC",
+      "patternClass": "CONTEXTUAL_COMPOSITE",
+      "components": [
+        { "role": "ticker", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-009", "mandatory": true, "matchMode": "DIRECT_MATCH" },
+        { "role": "mic", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "MIC", "micKind": "OPERATING_OR_SEGMENT", "schemeId": "SCH-013", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER", "note": "Selects the ticker namespace." }
+      ],
+      "intendedTarget": "LISTING", "alternativeTargets": ["TRADING_LINE"],
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-004", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "NOT_UNIQUE", "text": "A ticker may be reused over time or shared by several share classes; business date is mandatory in practice." },
+      "potentialAmbiguity": "Reuse, suffix variants, several currency lines.",
+      "temporalRequirements": "Business effective date strongly recommended; absent date means current.",
+      "schemeIds": ["SCH-009", "SCH-013"], "modelIds": ["CE-017", "CE-018", "CE-015", "LE-038"], "decisionIds": ["ADR-004", "ADR-015"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-015", "code": "TICKER_MIC_TRADING_CCY", "name": "Ticker + MIC + trading currency",
+      "patternClass": "CONTEXTUAL_COMPOSITE",
+      "components": [
+        { "role": "ticker", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-009", "mandatory": true, "matchMode": "DIRECT_MATCH" },
+        { "role": "mic", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "MIC", "micKind": "OPERATING_OR_SEGMENT", "schemeId": "SCH-013", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER" },
+        { "role": "tradingCurrency", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "CURRENCY", "currencyRole": "TRADING_CURRENCY", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER" }
+      ],
+      "intendedTarget": "TRADING_LINE", "alternativeTargets": [],
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-004", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "NOT_UNIQUE", "text": "Candidate pattern only; not asserted unique." },
+      "potentialAmbiguity": "As IDP-014.",
+      "temporalRequirements": "As IDP-014.",
+      "schemeIds": ["SCH-009", "SCH-013"], "modelIds": ["CE-018", "LE-039"], "decisionIds": ["ADR-004", "ADR-015"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-016", "code": "SOURCE_SYSTEM_IDENTIFIER", "name": "Source system + source instrument identifier",
+      "patternClass": "SOURCE_QUALIFIED",
+      "components": [
+        { "role": "sourceSystem", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "OTHER", "mandatory": true, "matchMode": "CONTEXTUAL_FILTER", "note": "Selects the source namespace (CE-028)." },
+        { "role": "sourceIdentifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-018", "mandatory": true, "matchMode": "DIRECT_MATCH" }
+      ],
+      "intendedTarget": "INSTRUMENT", "alternativeTargets": ["LISTING", "TRADING_LINE"],
+      "alternativeTargetNote": "Level declared per source namespace.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-008"],
+      "uniquenessExpectation": { "status": "CONDITIONALLY_UNIQUE", "text": "Unique only as the source defines." },
+      "potentialAmbiguity": "Incorrect or stale source mappings; matches through suspect assignments are provisional.",
+      "temporalRequirements": "Mapping validity and recorded time.",
+      "schemeIds": ["SCH-018"], "modelIds": ["CE-027", "CE-028", "LE-040", "LE-006"], "decisionIds": ["ADR-007", "ADR-016"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-017", "code": "ENT_INSTRUMENT", "name": "Enterprise instrument identifier",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-015", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "INSTRUMENT", "alternativeTargets": [],
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003"],
+      "uniquenessExpectation": { "status": "ASSERTED_UNIQUE", "text": "Unique by construction; merges redirect, they do not reuse." },
+      "potentialAmbiguity": "None for the identifier; merged identities resolve to a survivor with history retained.",
+      "temporalRequirements": "Identity lifecycle applies.",
+      "schemeIds": ["SCH-015"], "modelIds": ["CE-001", "LE-013"], "decisionIds": ["ADR-002", "ADR-016"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-018", "code": "ENT_LISTING", "name": "Enterprise listing identifier",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-016", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "LISTING", "alternativeTargets": ["INSTRUMENT"],
+      "alternativeTargetNote": "Upward traversal.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-005"],
+      "uniquenessExpectation": { "status": "ASSERTED_UNIQUE", "text": "By construction." },
+      "potentialAmbiguity": "None.",
+      "temporalRequirements": "Identity lifecycle applies.",
+      "schemeIds": ["SCH-016"], "modelIds": ["CE-017", "LE-038"], "decisionIds": ["ADR-001", "ADR-009"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-019", "code": "ENT_TRADING_LINE", "name": "Enterprise trading line identifier",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-017", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "TRADING_LINE", "alternativeTargets": ["LISTING", "INSTRUMENT"],
+      "alternativeTargetNote": "Upward traversal; listing may be absent.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-005"],
+      "uniquenessExpectation": { "status": "ASSERTED_UNIQUE", "text": "By construction." },
+      "potentialAmbiguity": "None.",
+      "temporalRequirements": "Identity lifecycle applies.",
+      "schemeIds": ["SCH-017"], "modelIds": ["CE-018", "LE-039"], "decisionIds": ["ADR-001", "ADR-009"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-020", "code": "DERIVATIVE_PRODUCT_IDENTIFIER", "name": "Derivative product identifier",
+      "patternClass": "DIRECT_IDENTIFIER",
+      "components": [ { "role": "identifier", "kind": "NAMESPACE_IDENTIFIER", "schemeId": "SCH-012", "mandatory": true, "matchMode": "DIRECT_MATCH" } ],
+      "intendedTarget": "DERIVATIVE_PRODUCT", "alternativeTargets": ["INSTRUMENT"],
+      "alternativeTargetNote": "INSTRUMENT (derivative contracts) only by downward traversal; normally AMBIGUOUS.",
+      "matchingRules": ["RUL-001", "RUL-002", "RUL-003", "RUL-005", "RUL-006"],
+      "uniquenessExpectation": { "status": "CONDITIONALLY_UNIQUE", "text": "At product level only; never a contract key." },
+      "potentialAmbiguity": "One product, many contracts.",
+      "temporalRequirements": "Assignment validity.",
+      "schemeIds": ["SCH-012"], "modelIds": ["CE-007", "CE-008", "LE-018", "LE-019"], "decisionIds": ["ADR-004"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    },
+    {
+      "id": "IDP-021", "code": "DERIVATIVE_CONTRACT_TERMS", "name": "Derivative contract economic terms",
+      "patternClass": "ECONOMIC_TERMS",
+      "components": [
+        { "role": "derivativeProduct", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "OTHER", "mandatory": true, "matchMode": "ECONOMIC_TERM", "note": "Enterprise derivative product identity or UPI." },
+        { "role": "underlying", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "OTHER", "mandatory": true, "matchMode": "ECONOMIC_TERM" },
+        { "role": "expiryDate", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "OTHER", "mandatory": false, "matchMode": "ECONOMIC_TERM" },
+        { "role": "strike", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "OTHER", "mandatory": false, "matchMode": "ECONOMIC_TERM" },
+        { "role": "optionRight", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "OTHER", "mandatory": false, "matchMode": "ECONOMIC_TERM" },
+        { "role": "notionalOrSettlementCurrency", "kind": "CONTEXT_ATTRIBUTE", "contextAttribute": "CURRENCY", "currencyRole": "SETTLEMENT_CURRENCY", "mandatory": false, "matchMode": "ECONOMIC_TERM" }
+      ],
+      "intendedTarget": "INSTRUMENT",
+      "alternativeTargets": [],
+      "matchingRules": ["RUL-001", "RUL-003", "RUL-006", "RUL-008"],
+      "uniquenessExpectation": { "status": "NOT_UNIQUE", "text": "Term equality is a candidate heuristic, not proof of contract identity (AQ-011). Result is at most PROVISIONAL_MATCH." },
+      "potentialAmbiguity": "Bilateral contracts with identical terms; contract amendments.",
+      "temporalRequirements": "Terms as known at system knowledge time.",
+      "schemeIds": ["SCH-012"], "modelIds": ["CE-008", "LE-019", "LE-020", "LE-021", "LE-022"], "decisionIds": ["ADR-004", "ADR-014"],
+      "verificationStatus": "REQUIRES_VERIFICATION"
+    }
+  ]
+}

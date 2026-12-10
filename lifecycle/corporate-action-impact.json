@@ -1,0 +1,416 @@
+{
+  "document": {
+    "id": "CORPORATE-ACTION-IMPACT",
+    "title": "Corporate action impact catalogue and lifecycle models",
+    "phase": "05",
+    "status": "Proposed",
+    "statusNote": "Proposed architecture content using synthetic reasoning only. 'Typical' outcomes describe what is commonly possible and are not mandatory rules. No event type is asserted to always create or preserve an instrument identity; the decision is evidence-driven (ADR-022, AQ-002). Industry identifier allocation behaviour is not verified and every statement about it is marked REQUIRES_VERIFICATION. Model IDs refer to the canonical conceptual and logical models; CL-12 and CL-08 are provisional code lists that the proposed lifecycle states extend (GAP-T3 in temporal/temporal-rules.json).",
+    "outcomeVocabulary": {
+      "MAY_CHANGE": "The impact is possible; evidence decides.",
+      "TYPICALLY_UNCHANGED": "Commonly no change, not guaranteed.",
+      "TYPICALLY_ENDS": "Commonly ends the element, not guaranteed.",
+      "TYPICALLY_CREATES": "Commonly introduces a new element, not guaranteed.",
+      "NOT_APPLICABLE": "Not meaningful for this event."
+    }
+  },
+  "evidenceTypes": [
+    { "id": "EVD-01", "name": "Issuer or sponsor announcement" },
+    { "id": "EVD-02", "name": "Market operator or regulator notice" },
+    { "id": "EVD-03", "name": "Identifier allocation authority notice or record" },
+    { "id": "EVD-04", "name": "Terms document (prospectus, offering or fund documentation)" },
+    { "id": "EVD-05", "name": "Data supplier notification" },
+    { "id": "EVD-06", "name": "Stewardship decision record" }
+  ],
+  "lifecycleModels": [
+    {
+      "id": "LCM-INS", "entityKind": "FINANCIAL_INSTRUMENT", "modelRefs": ["CE-001", "LE-013", "LA-013-04", "CL-12"], "status": "Proposed (AQ-009)",
+      "states": [
+        { "id": "PLANNED", "definition": "Announced or created ahead of effectiveness; not yet in existence for business purposes.", "terminal": false, "mapsToCL12": "PROPOSED" },
+        { "id": "ACTIVE", "definition": "In existence and not suspended or ended.", "terminal": false, "mapsToCL12": "ACTIVE" },
+        { "id": "SUSPENDED", "definition": "Instrument-level suspension (for example by an authority or issuer). Distinct from a trading line suspension.", "terminal": false, "mapsToCL12": "SUSPENDED" },
+        { "id": "MATURED", "definition": "Ended on reaching its contractual maturity (typically debt).", "terminal": true, "mapsToCL12": "TERMINATED" },
+        { "id": "EXPIRED", "definition": "Ended on reaching its contractual expiry (typically derivatives, warrants or rights).", "terminal": true, "mapsToCL12": "TERMINATED" },
+        { "id": "REDEEMED", "definition": "Ended by redemption, call or fund-interest redemption/closure before or at a redemption event, distinct from maturity.", "terminal": true, "mapsToCL12": "TERMINATED" },
+        { "id": "SUPERSEDED", "definition": "Ended because one or more successor instruments take over; requires a succession relationship.", "terminal": true, "mapsToCL12": "TERMINATED" },
+        { "id": "CANCELLED", "definition": "Voided: the instrument should not have existed, or never became effective.", "terminal": true, "mapsToCL12": "TERMINATED" },
+        { "id": "RETIRED", "definition": "Administrative: the identity is no longer eligible for new references; history is retained. Not a business event.", "terminal": true, "mapsToCL12": "TERMINATED" },
+        { "id": "UNKNOWN", "definition": "Status not determined.", "terminal": false, "mapsToCL12": "UNKNOWN" }
+      ],
+      "transitions": [
+        { "id": "LCT-INS-01", "from": ["PLANNED"], "to": "ACTIVE", "trigger": "Issue, creation or start becomes effective.", "evidenceTypes": ["EVD-01", "EVD-04"] },
+        { "id": "LCT-INS-02", "from": ["PLANNED"], "to": "CANCELLED", "trigger": "Planned instrument withdrawn before effectiveness.", "evidenceTypes": ["EVD-01"] },
+        { "id": "LCT-INS-03", "from": ["ACTIVE"], "to": "SUSPENDED", "trigger": "Instrument-level suspension.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-INS-04", "from": ["SUSPENDED"], "to": "ACTIVE", "trigger": "Suspension lifted.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-INS-05", "from": ["ACTIVE"], "to": "MATURED", "trigger": "Contractual maturity reached.", "evidenceTypes": ["EVD-04"] },
+        { "id": "LCT-INS-06", "from": ["ACTIVE"], "to": "EXPIRED", "trigger": "Contractual expiry reached.", "evidenceTypes": ["EVD-04"] },
+        { "id": "LCT-INS-07", "from": ["ACTIVE", "SUSPENDED"], "to": "REDEEMED", "trigger": "Redemption, call or closure with redemption.", "evidenceTypes": ["EVD-01", "EVD-04"] },
+        { "id": "LCT-INS-08", "from": ["ACTIVE", "SUSPENDED"], "to": "SUPERSEDED", "trigger": "Succession event with recorded successor relationship(s).", "evidenceTypes": ["EVD-01", "EVD-06"] },
+        { "id": "LCT-INS-09", "from": ["ACTIVE", "SUSPENDED"], "to": "CANCELLED", "trigger": "Instrument voided as erroneous.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-INS-10", "from": ["MATURED", "EXPIRED", "REDEEMED", "SUPERSEDED", "CANCELLED"], "to": "RETIRED", "trigger": "Administrative retirement of the identity under stewardship rules.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-INS-11", "from": ["UNKNOWN"], "to": "ACTIVE", "trigger": "Status determined as active.", "evidenceTypes": ["EVD-06"] }
+      ]
+    },
+    {
+      "id": "LCM-LST", "entityKind": "LISTING", "modelRefs": ["CE-017", "LE-038", "LA-038-05", "CL-12"], "status": "Proposed (AQ-009)",
+      "states": [
+        { "id": "PLANNED", "definition": "Admission announced, not yet effective.", "terminal": false, "mapsToCL12": "PROPOSED" },
+        { "id": "ACTIVE", "definition": "Admitted and in effect.", "terminal": false, "mapsToCL12": "ACTIVE" },
+        { "id": "SUSPENDED", "definition": "Listing suspended.", "terminal": false, "mapsToCL12": "SUSPENDED" },
+        { "id": "DELISTED", "definition": "Admission ended after having been active. Does not end the instrument.", "terminal": true, "mapsToCL12": "TERMINATED" },
+        { "id": "CANCELLED", "definition": "Planned admission withdrawn before becoming effective. The term 'listing cancellation' is used inconsistently in practice (REQUIRES_VERIFICATION); this architecture separates DELISTED from CANCELLED.", "terminal": true, "mapsToCL12": "TERMINATED" }
+      ],
+      "transitions": [
+        { "id": "LCT-LST-01", "from": ["PLANNED"], "to": "ACTIVE", "trigger": "Admission becomes effective.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-LST-02", "from": ["PLANNED"], "to": "CANCELLED", "trigger": "Admission withdrawn before effect.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-LST-03", "from": ["ACTIVE"], "to": "SUSPENDED", "trigger": "Listing suspended.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-LST-04", "from": ["SUSPENDED"], "to": "ACTIVE", "trigger": "Suspension lifted.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-LST-05", "from": ["ACTIVE", "SUSPENDED"], "to": "DELISTED", "trigger": "Admission ends.", "evidenceTypes": ["EVD-02"] }
+      ]
+    },
+    {
+      "id": "LCM-TL", "entityKind": "TRADING_LINE", "modelRefs": ["CE-018", "LE-039", "LA-039-07", "CL-12"], "status": "Proposed (AQ-009)",
+      "states": [
+        { "id": "PLANNED", "definition": "Trading line announced, not yet tradable.", "terminal": false, "mapsToCL12": "PROPOSED" },
+        { "id": "ACTIVE", "definition": "Tradable in its market context.", "terminal": false, "mapsToCL12": "ACTIVE" },
+        { "id": "SUSPENDED", "definition": "Trading suspended; the trading line is expected to be able to resume.", "terminal": false, "mapsToCL12": "SUSPENDED" },
+        { "id": "TERMINATED", "definition": "Trading ended. A termination reason (for example DELISTED, EXPIRED, INSTRUMENT_ENDED, VENUE_CEASED) is carried as context; the reason code is a model gap (GAP-T3).", "terminal": true, "mapsToCL12": "TERMINATED" }
+      ],
+      "transitions": [
+        { "id": "LCT-TL-01", "from": ["PLANNED"], "to": "ACTIVE", "trigger": "Trading starts.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-TL-02", "from": ["PLANNED"], "to": "TERMINATED", "trigger": "Trading line withdrawn before trading.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-TL-03", "from": ["ACTIVE"], "to": "SUSPENDED", "trigger": "Trading suspended.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-TL-04", "from": ["SUSPENDED"], "to": "ACTIVE", "trigger": "Trading resumes.", "evidenceTypes": ["EVD-02"] },
+        { "id": "LCT-TL-05", "from": ["ACTIVE", "SUSPENDED"], "to": "TERMINATED", "trigger": "Trading ends (delisting, expiry, venue closure or other).", "evidenceTypes": ["EVD-02"] }
+      ]
+    },
+    {
+      "id": "LCM-ASG", "entityKind": "IDENTIFIER_ASSIGNMENT", "modelRefs": ["CE-020", "LE-010", "LA-010-06", "CL-08"], "status": "Proposed (AQ-023)",
+      "states": [
+        { "id": "PENDING", "definition": "Announced or awaiting confirmation (extends CL-08).", "terminal": false, "mapsToCL08": null },
+        { "id": "ACTIVE", "definition": "Assignment in force.", "terminal": false, "mapsToCL08": "ACTIVE" },
+        { "id": "SUSPECT", "definition": "Assignment questioned pending review.", "terminal": false, "mapsToCL08": "SUSPECT" },
+        { "id": "WITHDRAWN", "definition": "Assignment declared void or erroneous.", "terminal": true, "mapsToCL08": "WITHDRAWN" },
+        { "id": "REASSIGNED", "definition": "Value moved to another target; a new assignment record carries the new target.", "terminal": true, "mapsToCL08": "REASSIGNED" },
+        { "id": "RETIRED", "definition": "Ended normally (for example a ticker no longer used); history retained (extends CL-08).", "terminal": true, "mapsToCL08": null }
+      ],
+      "transitions": [
+        { "id": "LCT-ASG-01", "from": ["PENDING"], "to": "ACTIVE", "trigger": "Assignment becomes effective or confirmed.", "evidenceTypes": ["EVD-03", "EVD-05"] },
+        { "id": "LCT-ASG-02", "from": ["PENDING"], "to": "WITHDRAWN", "trigger": "Announced assignment not proceeded with.", "evidenceTypes": ["EVD-03", "EVD-05"] },
+        { "id": "LCT-ASG-03", "from": ["ACTIVE"], "to": "SUSPECT", "trigger": "Doubt raised on the assignment.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-ASG-04", "from": ["SUSPECT"], "to": "ACTIVE", "trigger": "Doubt resolved.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-ASG-05", "from": ["SUSPECT"], "to": "WITHDRAWN", "trigger": "Assignment found erroneous.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-ASG-06", "from": ["ACTIVE"], "to": "WITHDRAWN", "trigger": "Assignment withdrawn by authority or steward.", "evidenceTypes": ["EVD-03", "EVD-06"] },
+        { "id": "LCT-ASG-07", "from": ["ACTIVE"], "to": "RETIRED", "trigger": "Identifier ceases to be used for the target.", "evidenceTypes": ["EVD-03", "EVD-05"] },
+        { "id": "LCT-ASG-08", "from": ["ACTIVE"], "to": "REASSIGNED", "trigger": "Value assigned to a different target.", "evidenceTypes": ["EVD-03", "EVD-06"] }
+      ]
+    },
+    {
+      "id": "LCM-MAP", "entityKind": "SOURCE_IDENTITY_MAPPING", "modelRefs": ["CE-020", "LE-010", "LE-040", "SCH-018"], "status": "Proposed",
+      "note": "A source identity mapping is an identifier assignment in a source-system namespace (scheme SCH-018 in identity/identifier-schemes.json) pointing to an enterprise identity. No separate entity exists (GAP-T3).",
+      "states": [
+        { "id": "CANDIDATE", "definition": "Proposed by matching, not approved.", "terminal": false },
+        { "id": "ACTIVE", "definition": "Approved and used for resolution.", "terminal": false },
+        { "id": "SUSPECT", "definition": "Questioned; resolution returns a provisional match at most.", "terminal": false },
+        { "id": "REJECTED", "definition": "Found incorrect or declined; retained as audit history.", "terminal": true },
+        { "id": "SUPERSEDED", "definition": "Replaced by a corrected mapping for the same source key.", "terminal": true },
+        { "id": "RETIRED", "definition": "Source stops using the key.", "terminal": true }
+      ],
+      "transitions": [
+        { "id": "LCT-MAP-01", "from": ["CANDIDATE"], "to": "ACTIVE", "trigger": "Stewardship or rule approval.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-MAP-02", "from": ["CANDIDATE"], "to": "REJECTED", "trigger": "Candidate declined.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-MAP-03", "from": ["ACTIVE"], "to": "SUSPECT", "trigger": "Contradicting evidence raised.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-MAP-04", "from": ["SUSPECT"], "to": "ACTIVE", "trigger": "Doubt resolved in favour of mapping.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-MAP-05", "from": ["SUSPECT"], "to": "REJECTED", "trigger": "Mapping found incorrect.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-MAP-06", "from": ["ACTIVE", "SUSPECT"], "to": "SUPERSEDED", "trigger": "Corrected mapping recorded for the same source key.", "evidenceTypes": ["EVD-06"] },
+        { "id": "LCT-MAP-07", "from": ["ACTIVE"], "to": "RETIRED", "trigger": "Source retires the key.", "evidenceTypes": ["EVD-05"] }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "CAE-001", "name": "Issuer name change", "category": "REFERENCE_CHANGE",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_UNCHANGED", "note": "The issuer party attribute changes; instrument identity is normally unaffected. The issuer identity (party) is also normally preserved." },
+        "listing": { "outcome": "TYPICALLY_UNCHANGED" }, "tradingLine": { "outcome": "TYPICALLY_UNCHANGED" },
+        "identifiers": { "outcome": "MAY_CHANGE", "note": "Ticker or other identifiers may change in some cases; evidence decides." }
+      },
+      "temporal": "Attribute versioning with business validity from the effective date; announcement may precede effectiveness (future-dated).",
+      "succession": "None typically. No succession relationship unless evidence shows a new legal entity or instrument.",
+      "evidenceRequired": ["EVD-01", "EVD-05"],
+      "lifecycleTransitions": [], "architecturalRuleIds": ["TMP-009", "TMP-011"],
+      "modelRefs": ["CE-005", "LE-030", "LE-031", "PAT-001"], "principleIds": ["PRN-011", "PRN-012"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": ["AQ-002"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Not asserted for any allocation authority." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-002", "name": "Instrument name change", "category": "REFERENCE_CHANGE",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_UNCHANGED", "note": "Name is an attribute version, not an identity change." },
+        "listing": { "outcome": "TYPICALLY_UNCHANGED" }, "tradingLine": { "outcome": "TYPICALLY_UNCHANGED" },
+        "identifiers": { "outcome": "MAY_CHANGE", "note": "Short name and related identifiers may change; whether an ISIN changes is not asserted (REQUIRES_VERIFICATION)." }
+      },
+      "temporal": "Attribute versioning from effective date; may be corrected retrospectively without identity change.",
+      "succession": "None typically.",
+      "evidenceRequired": ["EVD-01", "EVD-05"],
+      "lifecycleTransitions": [], "architecturalRuleIds": ["TMP-005", "TMP-009"],
+      "modelRefs": ["LE-013", "PAT-001"], "principleIds": ["PRN-011", "PRN-012"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": [],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Interaction with allocation authority records not verified." }, "scenarioIds": ["TSC-011"]
+    },
+    {
+      "id": "CAE-003", "name": "Ticker change", "category": "IDENTIFIER_CHANGE",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_UNCHANGED" },
+        "listing": { "outcome": "TYPICALLY_UNCHANGED", "note": "The ticker is an identifier of the market representation, usually scoped to a MIC." },
+        "tradingLine": { "outcome": "TYPICALLY_UNCHANGED" },
+        "identifiers": { "outcome": "MAY_CHANGE", "note": "Old ticker assignment ends; new assignment begins. The old value may later be reused (TMP-013)." }
+      },
+      "temporal": "Half-open validity: the old assignment ends where the new begins. Effective date corrections are non-destructive.",
+      "succession": "None.",
+      "evidenceRequired": ["EVD-02", "EVD-05"],
+      "lifecycleTransitions": ["LCT-ASG-07", "LCT-ASG-01"], "architecturalRuleIds": ["TMP-001", "TMP-009", "TMP-012", "TMP-013"],
+      "modelRefs": ["LE-010", "LE-038", "PAT-001"], "principleIds": ["PRN-004", "PRN-011"], "decisionIds": ["ADR-003", "ADR-023"], "aqIds": ["AQ-023"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Venue ticker reuse and quarantine rules are not asserted." }, "scenarioIds": ["TSC-001", "TSC-002", "TSC-007"]
+    },
+    {
+      "id": "CAE-004", "name": "ISIN change", "category": "IDENTIFIER_CHANGE",
+      "impact": {
+        "instrumentIdentity": { "outcome": "MAY_CHANGE", "note": "Evidence decides whether the same instrument has a new ISIN (identity preserved) or a successor instrument has been created." },
+        "listing": { "outcome": "TYPICALLY_UNCHANGED", "note": "Listings follow the instrument decision." },
+        "tradingLine": { "outcome": "MAY_CHANGE", "note": "Market-specific identifiers may change with the ISIN." },
+        "identifiers": { "outcome": "MAY_CHANGE", "note": "Old ISIN assignment may end or remain assigned to a terminated instrument; both are scheme- and case-specific." }
+      },
+      "temporal": "Old and new assignments are separate bitemporal records; resolution of the old value as at an earlier business date still returns the instrument.",
+      "succession": "Only if evidence indicates a successor instrument rather than an identifier change on the same instrument.",
+      "evidenceRequired": ["EVD-03", "EVD-01", "EVD-06"],
+      "lifecycleTransitions": ["LCT-ASG-07", "LCT-ASG-01"], "architecturalRuleIds": ["TMP-008", "TMP-012", "TMP-020"],
+      "modelRefs": ["LE-010", "LE-013", "LE-029"], "principleIds": ["PRN-004", "PRN-011", "PRN-013"], "decisionIds": ["ADR-008", "ADR-022", "ADR-015"], "aqIds": ["AQ-002", "AQ-023"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "ISIN allocation guidance (ANNA, national numbering agencies) not verified; no claim is made about when an ISIN changes." }, "scenarioIds": ["TSC-005", "TSC-012"]
+    },
+    {
+      "id": "CAE-005", "name": "Stock split", "category": "CAPITAL_STRUCTURE",
+      "impact": {
+        "instrumentIdentity": { "outcome": "MAY_CHANGE", "note": "Identity may be preserved with changed quantities, or a new instrument may be created; evidence decides." },
+        "listing": { "outcome": "TYPICALLY_UNCHANGED" }, "tradingLine": { "outcome": "TYPICALLY_UNCHANGED" },
+        "identifiers": { "outcome": "MAY_CHANGE", "note": "Whether identifiers change is not asserted." }
+      },
+      "temporal": "Effective date drives attribute versions (for example units per share). Position and price adjustment is out of scope.",
+      "succession": "Only where a new instrument replaces the old.",
+      "evidenceRequired": ["EVD-01", "EVD-02", "EVD-06"],
+      "lifecycleTransitions": ["LCT-INS-08"], "architecturalRuleIds": ["TMP-009", "TMP-020"],
+      "modelRefs": ["LE-030", "LE-031", "LE-013", "LE-029"], "principleIds": ["PRN-011", "PRN-013"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": ["AQ-002"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Identifier treatment on splits not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-006", "name": "Reverse stock split", "category": "CAPITAL_STRUCTURE",
+      "impact": {
+        "instrumentIdentity": { "outcome": "MAY_CHANGE", "note": "As for stock split; evidence decides." },
+        "listing": { "outcome": "TYPICALLY_UNCHANGED" }, "tradingLine": { "outcome": "TYPICALLY_UNCHANGED" },
+        "identifiers": { "outcome": "MAY_CHANGE", "note": "Not asserted." }
+      },
+      "temporal": "As for stock split.",
+      "succession": "Only where a new instrument replaces the old.",
+      "evidenceRequired": ["EVD-01", "EVD-02", "EVD-06"],
+      "lifecycleTransitions": ["LCT-INS-08"], "architecturalRuleIds": ["TMP-009", "TMP-020"],
+      "modelRefs": ["LE-030", "LE-031", "LE-013", "LE-029"], "principleIds": ["PRN-011", "PRN-013"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": ["AQ-002"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Identifier treatment on reverse splits not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-007", "name": "Cash dividend", "category": "DISTRIBUTION",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_UNCHANGED" },
+        "listing": { "outcome": "NOT_APPLICABLE" }, "tradingLine": { "outcome": "NOT_APPLICABLE" },
+        "identifiers": { "outcome": "NOT_APPLICABLE" }
+      },
+      "temporal": "Event dates (announcement, ex, record, payment) are business dates of the event, not instrument validity; event modelling is a gap (GAP-T5).",
+      "succession": "None.",
+      "evidenceRequired": ["EVD-01", "EVD-05"],
+      "lifecycleTransitions": [], "architecturalRuleIds": [],
+      "modelRefs": ["LE-030", "LE-031"], "principleIds": ["PRN-011"], "decisionIds": ["ADR-022"], "aqIds": [],
+      "industryAllocationRules": { "status": "NOT_APPLICABLE", "note": "No identifier allocation expected; not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-008", "name": "Stock dividend", "category": "DISTRIBUTION",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_UNCHANGED", "note": "Additional units of an existing instrument are typical; a distinct instrument may be created in some structures." },
+        "listing": { "outcome": "TYPICALLY_UNCHANGED" }, "tradingLine": { "outcome": "TYPICALLY_UNCHANGED" },
+        "identifiers": { "outcome": "MAY_CHANGE" }
+      },
+      "temporal": "Event dates as for cash dividend; attribute versions from effective date if terms change.",
+      "succession": "Only if a new instrument is created.",
+      "evidenceRequired": ["EVD-01", "EVD-04"],
+      "lifecycleTransitions": [], "architecturalRuleIds": ["TMP-020"],
+      "modelRefs": ["LE-030", "LE-031", "LE-013"], "principleIds": ["PRN-011", "PRN-013"], "decisionIds": ["ADR-022"], "aqIds": ["AQ-002"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-009", "name": "Rights issue", "category": "CAPITAL_STRUCTURE",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_CREATES", "note": "A tradable right may be a new instrument of a different kind with an underlying relationship to the existing share; not guaranteed." },
+        "listing": { "outcome": "MAY_CHANGE", "note": "A temporary listing may exist." }, "tradingLine": { "outcome": "MAY_CHANGE" },
+        "identifiers": { "outcome": "MAY_CHANGE" }
+      },
+      "temporal": "The right typically has a bounded life ending at its expiry date, then lifecycle EXPIRED or exercised into other instrument(s).",
+      "succession": "Underlying or conversion relationships rather than succession, unless evidence shows replacement.",
+      "evidenceRequired": ["EVD-01", "EVD-04", "EVD-02"],
+      "lifecycleTransitions": ["LCT-INS-01", "LCT-INS-06"], "architecturalRuleIds": ["TMP-021"],
+      "modelRefs": ["LE-030", "LE-031", "LE-013", "LE-029", "CL-14"], "principleIds": ["PRN-010", "PRN-013"], "decisionIds": ["ADR-022", "ADR-021"], "aqIds": ["AQ-002", "AQ-015"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-010", "name": "Merger", "category": "REORGANISATION",
+      "impact": {
+        "instrumentIdentity": { "outcome": "MAY_CHANGE", "note": "Combining entities may continue one instrument identity, create a new successor instrument for several predecessors, or both. Not asserted." },
+        "listing": { "outcome": "MAY_CHANGE" }, "tradingLine": { "outcome": "MAY_CHANGE", "note": "Predecessor trading lines typically end; successor lines may begin." },
+        "identifiers": { "outcome": "MAY_CHANGE" }
+      },
+      "temporal": "Predecessor lifecycle ends (SUPERSEDED) at the effective date; successor starts at the same effective date. Business and recorded times are independent.",
+      "succession": "Many predecessors to one successor possible; one to one possible.",
+      "evidenceRequired": ["EVD-01", "EVD-02", "EVD-06"],
+      "lifecycleTransitions": ["LCT-INS-08", "LCT-INS-01", "LCT-TL-05"], "architecturalRuleIds": ["TMP-020", "TMP-021"],
+      "modelRefs": ["LE-030", "LE-031", "LE-029", "LE-013", "CL-14"], "principleIds": ["PRN-013", "PRN-011"], "decisionIds": ["ADR-008", "ADR-022"], "aqIds": ["AQ-002", "AQ-017"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Not asserted." }, "scenarioIds": ["TSC-012", "TSC-013", "TSC-014"]
+    },
+    {
+      "id": "CAE-011", "name": "Acquisition", "category": "REORGANISATION",
+      "impact": {
+        "instrumentIdentity": { "outcome": "MAY_CHANGE", "note": "Target instrument may end (cash acquisition), be exchanged into acquirer instruments, or continue; evidence decides." },
+        "listing": { "outcome": "TYPICALLY_ENDS", "note": "Target listing typically ends where the target ceases to be listed; not guaranteed." },
+        "tradingLine": { "outcome": "TYPICALLY_ENDS" },
+        "identifiers": { "outcome": "MAY_CHANGE" }
+      },
+      "temporal": "Effective date of completion; announcement and offer periods are earlier business events.",
+      "succession": "May be none (cash), or to acquirer instrument(s).",
+      "evidenceRequired": ["EVD-01", "EVD-02"],
+      "lifecycleTransitions": ["LCT-INS-08", "LCT-INS-07", "LCT-LST-05", "LCT-TL-05"], "architecturalRuleIds": ["TMP-020", "TMP-021"],
+      "modelRefs": ["LE-030", "LE-031", "LE-029", "LE-038", "LE-039"], "principleIds": ["PRN-002", "PRN-013"], "decisionIds": ["ADR-021", "ADR-022"], "aqIds": ["AQ-002"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-012", "name": "Spin-off", "category": "REORGANISATION",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_CREATES", "note": "A new instrument for the spun-off entity is typical; the original instrument typically continues. Not guaranteed." },
+        "listing": { "outcome": "TYPICALLY_CREATES", "note": "New listing for the new instrument is possible." }, "tradingLine": { "outcome": "TYPICALLY_CREATES" },
+        "identifiers": { "outcome": "TYPICALLY_CREATES", "note": "New instrument typically needs new identifiers; not verified." }
+      },
+      "temporal": "New instrument starts at the effective date; the original is not terminated.",
+      "succession": "Not necessarily succession: a derived-from relationship may be more accurate than succession (AQ-017, AQ-002).",
+      "evidenceRequired": ["EVD-01", "EVD-02", "EVD-04"],
+      "lifecycleTransitions": ["LCT-INS-01"], "architecturalRuleIds": ["TMP-020"],
+      "modelRefs": ["LE-030", "LE-031", "LE-029", "CL-14"], "principleIds": ["PRN-013"], "decisionIds": ["ADR-022", "ADR-008"], "aqIds": ["AQ-002", "AQ-017"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-013", "name": "Share class conversion", "category": "CAPITAL_STRUCTURE",
+      "impact": {
+        "instrumentIdentity": { "outcome": "MAY_CHANGE", "note": "Converted shares may become an existing class (original ends) or a new instrument; evidence decides." },
+        "listing": { "outcome": "MAY_CHANGE" }, "tradingLine": { "outcome": "MAY_CHANGE" },
+        "identifiers": { "outcome": "MAY_CHANGE" }
+      },
+      "temporal": "Effective date; conversion windows may extend over time.",
+      "succession": "Conversion or succession between share class instruments possible; one-to-one or many-to-one.",
+      "evidenceRequired": ["EVD-01", "EVD-04"],
+      "lifecycleTransitions": ["LCT-INS-08"], "architecturalRuleIds": ["TMP-020"],
+      "modelRefs": ["LE-030", "LE-031", "LE-029", "CL-14"], "principleIds": ["PRN-013", "PRN-010"], "decisionIds": ["ADR-022", "ADR-008"], "aqIds": ["AQ-002", "AQ-012"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-014", "name": "Bond maturity", "category": "LIFECYCLE_END",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_ENDS", "note": "Lifecycle MATURED; the identity is preserved for history, not deleted or reused." },
+        "listing": { "outcome": "TYPICALLY_ENDS" }, "tradingLine": { "outcome": "TYPICALLY_ENDS" },
+        "identifiers": { "outcome": "TYPICALLY_UNCHANGED", "note": "Assignments are retained for historical resolution." }
+      },
+      "temporal": "Contractual maturity date drives the transition; postponed or defaulted maturity is a separate evidence case.",
+      "succession": "None typically.",
+      "evidenceRequired": ["EVD-04", "EVD-05"],
+      "lifecycleTransitions": ["LCT-INS-05", "LCT-TL-05", "LCT-LST-05"], "architecturalRuleIds": ["TMP-008", "TMP-012", "TMP-021"],
+      "modelRefs": ["LE-013", "LA-013-04", "LE-038", "LE-039"], "principleIds": ["PRN-002", "PRN-011"], "decisionIds": ["ADR-021"], "aqIds": ["AQ-009"],
+      "industryAllocationRules": { "status": "NOT_APPLICABLE", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-015", "name": "Early redemption", "category": "LIFECYCLE_END",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_ENDS", "note": "Lifecycle REDEEMED, distinct from MATURED; partial redemption may leave the instrument ACTIVE with changed outstanding terms." },
+        "listing": { "outcome": "TYPICALLY_ENDS" }, "tradingLine": { "outcome": "TYPICALLY_ENDS" },
+        "identifiers": { "outcome": "TYPICALLY_UNCHANGED" }
+      },
+      "temporal": "Effective redemption date; may be announced earlier (future-dated) and revised.",
+      "succession": "None typically.",
+      "evidenceRequired": ["EVD-01", "EVD-04"],
+      "lifecycleTransitions": ["LCT-INS-07", "LCT-TL-05"], "architecturalRuleIds": ["TMP-011", "TMP-021"],
+      "modelRefs": ["LE-013", "LA-013-04", "LE-039"], "principleIds": ["PRN-002", "PRN-011"], "decisionIds": ["ADR-021"], "aqIds": ["AQ-009"],
+      "industryAllocationRules": { "status": "NOT_APPLICABLE", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-016", "name": "Convertible bond conversion", "category": "CAPITAL_STRUCTURE",
+      "impact": {
+        "instrumentIdentity": { "outcome": "MAY_CHANGE", "note": "Converted amounts reduce the bond; the bond may continue (partial) or end (full); the underlying instrument continues. Not asserted." },
+        "listing": { "outcome": "MAY_CHANGE" }, "tradingLine": { "outcome": "MAY_CHANGE" },
+        "identifiers": { "outcome": "TYPICALLY_UNCHANGED" }
+      },
+      "temporal": "Conversion window and effective date; conversion ratio is an attribute version of the relationship.",
+      "succession": "A conversion relationship (not succession) to the underlying; succession only if the bond is replaced.",
+      "evidenceRequired": ["EVD-01", "EVD-04"],
+      "lifecycleTransitions": ["LCT-INS-07"], "architecturalRuleIds": ["TMP-020"],
+      "modelRefs": ["LE-029", "LA-029-06", "CL-14", "LE-030"], "principleIds": ["PRN-010", "PRN-013"], "decisionIds": ["ADR-022"], "aqIds": ["AQ-015", "AQ-002"],
+      "industryAllocationRules": { "status": "NOT_APPLICABLE", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-017", "name": "Fund merger", "category": "REORGANISATION",
+      "impact": {
+        "instrumentIdentity": { "outcome": "MAY_CHANGE", "note": "Fund identity and fund share class identities are distinct (AQ-003); a fund merger may affect fund identity, share class identities or both, with several predecessors and one successor possible." },
+        "listing": { "outcome": "MAY_CHANGE" }, "tradingLine": { "outcome": "MAY_CHANGE" },
+        "identifiers": { "outcome": "MAY_CHANGE" }
+      },
+      "temporal": "Effective merger date; absorbed funds typically end at that date. Not asserted for every structure.",
+      "succession": "Many-to-one or one-to-one; at fund level, share class level or both.",
+      "evidenceRequired": ["EVD-01", "EVD-04", "EVD-06"],
+      "lifecycleTransitions": ["LCT-INS-08"], "architecturalRuleIds": ["TMP-020", "TMP-021"],
+      "modelRefs": ["LE-030", "LE-029", "LE-013"], "principleIds": ["PRN-013", "PRN-010"], "decisionIds": ["ADR-022"], "aqIds": ["AQ-003", "AQ-017", "AQ-018"],
+      "industryAllocationRules": { "status": "REQUIRES_VERIFICATION", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-018", "name": "Fund share class closure", "category": "LIFECYCLE_END",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_ENDS", "note": "The fund share class ends (REDEEMED, or SUPERSEDED if holders move to another class); the fund identity is typically unaffected." },
+        "listing": { "outcome": "MAY_CHANGE" }, "tradingLine": { "outcome": "MAY_CHANGE" },
+        "identifiers": { "outcome": "TYPICALLY_UNCHANGED" }
+      },
+      "temporal": "Closure to new investors may precede closure to existing investors; the fine states are not modelled (AQ-009).",
+      "succession": "Optional successor class.",
+      "evidenceRequired": ["EVD-01", "EVD-04"],
+      "lifecycleTransitions": ["LCT-INS-07", "LCT-INS-08"], "architecturalRuleIds": ["TMP-021"],
+      "modelRefs": ["LE-013", "LA-013-04", "CE-016"], "principleIds": ["PRN-002", "PRN-010"], "decisionIds": ["ADR-021", "ADR-022"], "aqIds": ["AQ-003", "AQ-009"],
+      "industryAllocationRules": { "status": "NOT_APPLICABLE", "note": "Not asserted." }, "scenarioIds": []
+    },
+    {
+      "id": "CAE-019", "name": "Listing cancellation", "category": "MARKET_REPRESENTATION",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_UNCHANGED", "note": "The financial instrument is not terminated by delisting; it may remain active and traded elsewhere or unlisted." },
+        "listing": { "outcome": "TYPICALLY_ENDS", "note": "DELISTED if previously active, CANCELLED if never effective; terminology requires verification." },
+        "tradingLine": { "outcome": "TYPICALLY_ENDS", "note": "Trading lines under the listing end; trading lines of other listings or without a listing are unaffected." },
+        "identifiers": { "outcome": "MAY_CHANGE", "note": "Market-specific identifiers are retired (RETIRED) rather than deleted." }
+      },
+      "temporal": "Effective date from the market operator; the instrument lifecycle is independent (ADR-021).",
+      "succession": "None.",
+      "evidenceRequired": ["EVD-02", "EVD-05"],
+      "lifecycleTransitions": ["LCT-LST-05", "LCT-LST-02", "LCT-TL-05", "LCT-ASG-07"], "architecturalRuleIds": ["TMP-012", "TMP-021"],
+      "modelRefs": ["LE-038", "LE-039", "LA-038-05"], "principleIds": ["PRN-002", "PRN-011"], "decisionIds": ["ADR-021", "ADR-009"], "aqIds": ["AQ-001", "AQ-009"],
+      "industryAllocationRules": { "status": "NOT_APPLICABLE", "note": "Not asserted." }, "scenarioIds": ["TSC-008", "TSC-010"]
+    },
+    {
+      "id": "CAE-020", "name": "Trading suspension", "category": "MARKET_REPRESENTATION",
+      "impact": {
+        "instrumentIdentity": { "outcome": "TYPICALLY_UNCHANGED" },
+        "listing": { "outcome": "MAY_CHANGE", "note": "Listing may be suspended or only specific trading lines." },
+        "tradingLine": { "outcome": "MAY_CHANGE", "note": "SUSPENDED, expected to be reversible." },
+        "identifiers": { "outcome": "TYPICALLY_UNCHANGED" }
+      },
+      "temporal": "May be intraday; timestamp-granularity business time with explicit offset is required where intraday semantics matter (AQ-019).",
+      "succession": "None.",
+      "evidenceRequired": ["EVD-02"],
+      "lifecycleTransitions": ["LCT-TL-03", "LCT-TL-04", "LCT-LST-03", "LCT-LST-04"], "architecturalRuleIds": ["TMP-004", "TMP-021"],
+      "modelRefs": ["LE-039", "LA-039-07", "LE-038"], "principleIds": ["PRN-002", "PRN-012"], "decisionIds": ["ADR-021", "ADR-019"], "aqIds": ["AQ-009", "AQ-019"],
+      "industryAllocationRules": { "status": "NOT_APPLICABLE", "note": "Not asserted." }, "scenarioIds": ["TSC-009", "TSC-020", "TSC-021"]
+    }
+  ]
+}

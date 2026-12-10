@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identity resolution API - Enterprise Financial Instrument Master</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">JI</span>
+        <span><strong>Jasper Insight</strong><small>Architecture Portfolio</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="vision.html">Vision &amp; scope</a><a href="principles.html">Principles</a><a href="glossary.html">Glossary</a><a href="standards.html">Standards</a><a href="conceptual-model.html">Conceptual model</a><a href="logical-model.html">Logical model</a><a href="schemes.html">Identifier schemes</a><a href="patterns.html">Identification patterns</a><a href="identity-resolution.html">Identity resolution</a><a href="temporal-architecture.html">Temporal architecture</a><a href="corporate-actions.html">Corporate actions</a><a href="instrument-lifecycle.html">Instrument lifecycle</a><a href="decisions.html">Architecture decisions</a><a href="open-questions.html">Open questions</a><a href="api-contract.html" class="active">API contract</a><a href="scenarios.html">Worked scenarios</a><a href="quality.html">Quality &amp; assurance</a><a href="demonstrators.html">Interactive demonstrators</a></nav>
+    </div>
+  </header>
+  <nav class="breadcrumb" aria-label="Breadcrumb">Home / API contract</nav>
+  <main id="main-content"><section class="page-heading"><p class="eyebrow">Proposed contract · Proposed only</p><h1>Identity resolution API</h1><p>Proposed contract only (Phase 04, ADR-011 to ADR-017). Resolution is read-only and never creates, merges or modifies enterprise identities (ADR-012). Business-time granularity is provisional pending AQ-019. Identifier values may be withheld according to entitlements (ADR-017). Conformance to the OpenAPI specification has not been validated with a dedicated validator.</p></section><h2>Operations</h2><div class="table-wrap"><table class=""><thead><tr><th scope="col">Operation</th><th scope="col">Operation ID</th><th scope="col">Summary</th></tr></thead><tbody><tr><td>/identity/resolutions</td><td>resolveIdentity</td><td>Resolve supplied identifiers to an explicit target type.</td></tr><tr><td>/identity/resolution-batches</td><td>resolveIdentityBatch</td><td>Resolve several requests in one call.</td></tr><tr><td>/identity/{targetType}/{enterpriseId}/identifiers</td><td>getIdentifiers</td><td>Retrieve identifiers associated with a known enterprise identity.</td></tr></tbody></table></div><h2>Response outcomes</h2><div class="tag-grid"><span class="tag">EXACT_MATCH</span><span class="tag">AMBIGUOUS</span><span class="tag">NOT_FOUND</span><span class="tag">INVALID_IDENTIFIER</span><span class="tag">CONFLICTING_IDENTIFIERS</span><span class="tag">INSUFFICIENT_CONTEXT</span><span class="tag">PROVISIONAL_MATCH</span></div><p class="notice">The OpenAPI contract is proposed and has not been validated as complete conformance.</p></main>
+  <footer class="site-footer">
+    <div><strong>Enterprise Financial Instrument Master</strong><br>Model as Code and Executable Architecture</div>
+    <div>Proposed architecture case study. Synthetic data only.</div>
+  </footer>
+  <script type="module" src="assets/site.js"></script>
+  
+</body>
+</html>

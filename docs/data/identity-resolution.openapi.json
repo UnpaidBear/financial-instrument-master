@@ -1,0 +1,294 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Identity Resolution API (proposed)",
+    "version": "0.1.0-proposed",
+    "summary": "Proposed contract for read-only identity resolution. Not implemented. Not a standard.",
+    "description": "Proposed contract only (Phase 04, ADR-011 to ADR-017). Resolution is read-only and never creates, merges or modifies enterprise identities (ADR-012). Business-time granularity is provisional pending AQ-019. Identifier values may be withheld according to entitlements (ADR-017). Conformance to the OpenAPI specification has not been validated with a dedicated validator."
+  },
+  "servers": [ { "url": "https://identity.example.invalid/v0", "description": "Placeholder; no server exists." } ],
+  "tags": [ { "name": "resolution" }, { "name": "cross-reference" } ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/identity/resolutions": {
+      "post": {
+        "operationId": "resolveIdentity",
+        "tags": ["resolution"],
+        "summary": "Resolve supplied identifiers to an explicit target type.",
+        "description": "Never silently selects among multiple valid candidates; AMBIGUOUS is returned instead.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResolutionRequest" } } } },
+        "responses": {
+          "200": { "description": "Resolution completed. Any outcome, including NOT_FOUND and AMBIGUOUS, is returned with HTTP 200.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResolutionResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/identity/resolution-batches": {
+      "post": {
+        "operationId": "resolveIdentityBatch",
+        "tags": ["resolution"],
+        "summary": "Resolve several requests in one call.",
+        "description": "Each item is resolved independently. Item-level outcomes are returned in request order.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BatchResolutionRequest" } } } },
+        "responses": {
+          "200": { "description": "Batch processed.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BatchResolutionResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/identity/{targetType}/{enterpriseId}/identifiers": {
+      "get": {
+        "operationId": "getIdentifiers",
+        "tags": ["cross-reference"],
+        "summary": "Retrieve identifiers associated with a known enterprise identity.",
+        "parameters": [
+          { "name": "targetType", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/TargetType" } },
+          { "name": "enterpriseId", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1 } },
+          { "name": "schemeId", "in": "query", "required": false, "description": "Restrict to given identifier scheme IDs.", "schema": { "type": "array", "items": { "type": "string" } }, "style": "form", "explode": true },
+          { "name": "businessEffective", "in": "query", "required": false, "description": "Business effective date or timestamp (provisional, AQ-019).", "schema": { "$ref": "#/components/schemas/BusinessTime" } },
+          { "name": "systemKnowledgeTimestamp", "in": "query", "required": false, "schema": { "type": "string", "format": "date-time" } },
+          { "name": "includeRetired", "in": "query", "required": false, "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": {
+          "200": { "description": "Identifiers visible to the caller.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/IdentifierSetResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Placeholder. Authentication and entitlement mechanism are implementation decisions." } },
+    "responses": {
+      "BadRequest": { "description": "Malformed request (not an INVALID_IDENTIFIER outcome, which is a normal 200 result).", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "Forbidden": { "description": "Caller not entitled to use the operation.", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } },
+      "NotFound": { "description": "Enterprise identity unknown to the caller.", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } }
+    },
+    "schemas": {
+      "TargetType": { "type": "string", "enum": ["INSTRUMENT", "LISTING", "TRADING_LINE", "DERIVATIVE_PRODUCT", "FUND", "PARTY", "VENUE", "MARKET_SEGMENT"], "description": "Explicit resolution target kind (CL-06 subset)." },
+      "Outcome": { "type": "string", "enum": ["EXACT_MATCH", "AMBIGUOUS", "NOT_FOUND", "INVALID_IDENTIFIER", "CONFLICTING_IDENTIFIERS", "INSUFFICIENT_CONTEXT", "PROVISIONAL_MATCH"] },
+      "BusinessTime": {
+        "description": "Business effective time. Provisional pending AQ-019: either a date or a date-time is accepted.",
+        "oneOf": [ { "type": "string", "format": "date" }, { "type": "string", "format": "date-time" } ]
+      },
+      "SuppliedIdentifier": {
+        "type": "object",
+        "required": ["schemeId", "value"],
+        "properties": {
+          "schemeId": { "type": "string", "description": "Identifier scheme ID, e.g. SCH-001." },
+          "namespaceCode": { "type": "string", "description": "Namespace code where the scheme has several (e.g. a per-source or per-venue namespace)." },
+          "value": { "type": "string", "minLength": 1 },
+          "sourceSystem": { "type": "string", "description": "Required when schemeId is the source instrument scheme." }
+        },
+        "additionalProperties": false
+      },
+      "MicContext": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": { "type": "string" },
+          "kind": { "type": "string", "enum": ["OPERATING", "SEGMENT", "UNSPECIFIED"], "default": "UNSPECIFIED", "description": "Callers should state the kind; UNSPECIFIED may lead to INSUFFICIENT_CONTEXT or AMBIGUOUS." }
+        },
+        "additionalProperties": false
+      },
+      "ResolutionContext": {
+        "type": "object",
+        "description": "Contextual filters. They never confer identity.",
+        "properties": {
+          "marketCountry": { "type": "string", "description": "Market country (explicit role). Not issuer domicile, country of issue or country of risk." },
+          "operatingMic": { "type": "string" },
+          "segmentMic": { "type": "string" },
+          "mic": { "$ref": "#/components/schemas/MicContext" },
+          "tradingCurrency": { "type": "string", "description": "Trading currency (explicit role). Not denomination or settlement currency." }
+        },
+        "additionalProperties": false
+      },
+      "EconomicTerms": {
+        "type": "object",
+        "description": "Provisional shape for pattern IDP-021.",
+        "properties": {
+          "derivativeProductId": { "type": "string" },
+          "underlyingInstrumentId": { "type": "string" },
+          "expiryDate": { "type": "string", "format": "date" },
+          "strike": { "type": "string" },
+          "optionRight": { "type": "string", "enum": ["CALL", "PUT"] },
+          "settlementCurrency": { "type": "string" }
+        },
+        "additionalProperties": true
+      },
+      "TemporalRequest": {
+        "type": "object",
+        "properties": {
+          "businessEffective": { "$ref": "#/components/schemas/BusinessTime" },
+          "businessTimeGranularity": { "type": "string", "enum": ["DATE", "TIMESTAMP"], "description": "Optional hint, provisional pending AQ-019." },
+          "systemKnowledgeTimestamp": { "type": "string", "format": "date-time", "description": "Resolve as the enterprise knew at this time. Defaults to now." }
+        },
+        "additionalProperties": false
+      },
+      "ResolutionRequest": {
+        "type": "object",
+        "required": ["targetType"],
+        "properties": {
+          "requestId": { "type": "string" },
+          "targetType": { "$ref": "#/components/schemas/TargetType" },
+          "identifiers": { "type": "array", "items": { "$ref": "#/components/schemas/SuppliedIdentifier" }, "description": "Zero identifiers are allowed only with economicTerms." },
+          "context": { "$ref": "#/components/schemas/ResolutionContext" },
+          "economicTerms": { "$ref": "#/components/schemas/EconomicTerms" },
+          "temporal": { "$ref": "#/components/schemas/TemporalRequest" },
+          "lifecyclePolicy": { "type": "string", "enum": ["ACTIVE_ONLY", "INCLUDE_TERMINATED"], "default": "ACTIVE_ONLY", "description": "Provisional pending AQ-009." },
+          "maxCandidates": { "type": "integer", "minimum": 1, "maximum": 100, "default": 25 }
+        },
+        "additionalProperties": false
+      },
+      "EntityRef": {
+        "type": "object",
+        "required": ["targetType", "enterpriseId"],
+        "properties": {
+          "targetType": { "$ref": "#/components/schemas/TargetType" },
+          "enterpriseId": { "type": "string" },
+          "lifecycleStatus": { "type": "string", "enum": ["PROPOSED", "ACTIVE", "SUSPENDED", "TERMINATED", "UNKNOWN"] }
+        },
+        "additionalProperties": false
+      },
+      "MatchedIdentifier": {
+        "type": "object",
+        "required": ["schemeId", "entitlementStatus"],
+        "properties": {
+          "schemeId": { "type": "string" },
+          "namespaceCode": { "type": "string" },
+          "value": { "type": "string", "description": "Omitted when entitlementStatus is VALUE_WITHHELD." },
+          "assignmentStatus": { "type": "string", "enum": ["ACTIVE", "WITHDRAWN", "REASSIGNED", "SUSPECT"] },
+          "entitlementStatus": { "$ref": "#/components/schemas/EntitlementStatus" }
+        },
+        "additionalProperties": false
+      },
+      "EntitlementStatus": { "type": "string", "enum": ["PERMITTED", "VALUE_WITHHELD"], "description": "VALUE_WITHHELD indicates a matched identifier whose value the caller may not receive (ADR-017)." },
+      "Evidence": {
+        "type": "object",
+        "required": ["kind", "description"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["DIRECT_ASSIGNMENT_MATCH", "CONTEXT_FILTER_APPLIED", "TRAVERSAL", "ECONOMIC_TERM_COMPARISON", "SUSPECT_ASSIGNMENT", "RETIRED_ASSIGNMENT"] },
+          "description": { "type": "string" },
+          "identifierSchemeId": { "type": "string" },
+          "assignmentRef": { "type": "string", "description": "Assignment identity (not exposed when entitlement withheld)." }
+        },
+        "additionalProperties": false
+      },
+      "Candidate": {
+        "type": "object",
+        "required": ["target", "matchedIdentifiers", "evidence"],
+        "properties": {
+          "target": { "$ref": "#/components/schemas/EntityRef" },
+          "instrument": { "$ref": "#/components/schemas/EntityRef" },
+          "listing": { "oneOf": [ { "$ref": "#/components/schemas/EntityRef" }, { "type": "null" } ], "description": "Null where the line has no formal listing or the target is above listing level." },
+          "tradingLine": { "oneOf": [ { "$ref": "#/components/schemas/EntityRef" }, { "type": "null" } ] },
+          "matchedIdentifiers": { "type": "array", "items": { "$ref": "#/components/schemas/MatchedIdentifier" } },
+          "evidence": { "type": "array", "items": { "$ref": "#/components/schemas/Evidence" } },
+          "relatedIdentities": { "type": "array", "items": { "$ref": "#/components/schemas/RelatedIdentity" }, "description": "Succession and other relationships; the service never redirects automatically." },
+          "confidence": { "type": "string", "enum": ["DETERMINISTIC", "PROVISIONAL"] }
+        },
+        "additionalProperties": false
+      },
+      "RelatedIdentity": {
+        "type": "object",
+        "required": ["relationshipType", "entity"],
+        "properties": {
+          "relationshipType": { "type": "string", "enum": ["SUCCESSION", "REPLACEMENT", "UNDERLYING", "DEPOSITARY_UNDERLYING", "MERGED_INTO", "LISTING_OF", "TRADING_LINE_OF", "OTHER"] },
+          "entity": { "$ref": "#/components/schemas/EntityRef" }
+        },
+        "additionalProperties": false
+      },
+      "Reason": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string", "enum": ["MULTIPLE_CANDIDATES", "IDENTIFIERS_DISJOINT", "CHECK_DIGIT_FAILED", "FORMAT_INVALID", "UNKNOWN_IDENTIFIER", "MISSING_CONTEXT", "NO_MATCHING_PATTERN", "RETIRED_IDENTIFIER", "SUSPECT_ASSIGNMENT", "ECONOMIC_TERMS_ONLY", "TARGET_LEVEL_NOT_SUPPORTED", "ENTITLEMENT_RESTRICTED"] },
+          "message": { "type": "string" },
+          "schemeId": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "TemporalContext": {
+        "type": "object",
+        "required": ["systemKnowledgeTimestamp"],
+        "properties": {
+          "businessEffective": { "$ref": "#/components/schemas/BusinessTime" },
+          "businessTimeGranularity": { "type": "string", "enum": ["DATE", "TIMESTAMP", "UNSPECIFIED"] },
+          "systemKnowledgeTimestamp": { "type": "string", "format": "date-time" },
+          "lifecyclePolicy": { "type": "string", "enum": ["ACTIVE_ONLY", "INCLUDE_TERMINATED"] }
+        },
+        "additionalProperties": false
+      },
+      "ResolutionResponse": {
+        "type": "object",
+        "required": ["outcome", "requestedTargetType", "candidates", "temporalContext"],
+        "properties": {
+          "requestId": { "type": "string" },
+          "outcome": { "$ref": "#/components/schemas/Outcome" },
+          "requestedTargetType": { "$ref": "#/components/schemas/TargetType" },
+          "candidates": { "type": "array", "items": { "$ref": "#/components/schemas/Candidate" }, "description": "Exactly one for EXACT_MATCH; two or more for AMBIGUOUS and for CONFLICTING_IDENTIFIERS; at most one for PROVISIONAL_MATCH when a single provisional candidate exists." },
+          "reasons": { "type": "array", "items": { "$ref": "#/components/schemas/Reason" }, "description": "Required for every outcome other than EXACT_MATCH." },
+          "temporalContext": { "$ref": "#/components/schemas/TemporalContext" },
+          "appliedPatternIds": { "type": "array", "items": { "type": "string", "pattern": "^IDP-[0-9]{3}$" } },
+          "appliedRuleIds": { "type": "array", "items": { "type": "string", "pattern": "^RUL-[0-9]{3}$" } }
+        },
+        "additionalProperties": false
+      },
+      "BatchResolutionRequest": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": { "type": "array", "minItems": 1, "maxItems": 1000, "items": { "$ref": "#/components/schemas/ResolutionRequest" } }
+        },
+        "additionalProperties": false
+      },
+      "BatchResolutionResponse": {
+        "type": "object",
+        "required": ["results"],
+        "properties": {
+          "results": { "type": "array", "items": { "$ref": "#/components/schemas/ResolutionResponse" } }
+        },
+        "additionalProperties": false
+      },
+      "IdentifierRecord": {
+        "type": "object",
+        "required": ["schemeId", "assignmentStatus", "entitlementStatus"],
+        "properties": {
+          "schemeId": { "type": "string" },
+          "namespaceCode": { "type": "string" },
+          "value": { "type": "string", "description": "Omitted when entitlementStatus is VALUE_WITHHELD." },
+          "assignmentStatus": { "type": "string", "enum": ["ACTIVE", "WITHDRAWN", "REASSIGNED", "SUSPECT"] },
+          "validFrom": { "$ref": "#/components/schemas/BusinessTime" },
+          "validTo": { "$ref": "#/components/schemas/BusinessTime" },
+          "allocationAuthority": { "type": "string" },
+          "supplyingSource": { "type": "string" },
+          "entitlementStatus": { "$ref": "#/components/schemas/EntitlementStatus" }
+        },
+        "additionalProperties": false
+      },
+      "IdentifierSetResponse": {
+        "type": "object",
+        "required": ["subject", "identifiers", "temporalContext"],
+        "properties": {
+          "subject": { "$ref": "#/components/schemas/EntityRef" },
+          "identifiers": { "type": "array", "items": { "$ref": "#/components/schemas/IdentifierRecord" } },
+          "temporalContext": { "$ref": "#/components/schemas/TemporalContext" }
+        },
+        "additionalProperties": false
+      },
+      "Problem": {
+        "type": "object",
+        "required": ["title", "status"],
+        "properties": {
+          "type": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "catalogue": {
+    "id": "SCN-FIM",
+    "title": "Synthetic identity resolution scenarios",
+    "status": "PROPOSED",
+    "phase": "04",
+    "syntheticNotice": "All entities, issuers, venues and identifiers are synthetic. They do not identify real instruments, venues or issuers. ISIN-like, SEDOL-like and CUSIP-like values use the prefix or stem 'ZZ' or 'BZ' and satisfy only the provisional check-digit algorithms in identifier-schemes.json; format validity is not evidence of real-world allocation, and the algorithms themselves are unverified (REQUIRES_VERIFICATION). Placeholder FIGI and UPI values deliberately make no claim of format validity. MIC and country codes beginning ZZ, QA, QB are synthetic placeholders.",
+    "defaults": "Where a request omits temporal, it means current business time and current system knowledge. Where lifecyclePolicy is omitted it is ACTIVE_ONLY. Reference date for 'current' in these scenarios is 2026-01-15.",
+    "outcomeSemantics": "expectedCandidates lists the candidates the response must contain, in any order. Counts: EXACT_MATCH 1; AMBIGUOUS 2 or more; CONFLICTING_IDENTIFIERS 2 or more; PROVISIONAL_MATCH 1; NOT_FOUND, INVALID_IDENTIFIER and INSUFFICIENT_CONTEXT 0."
+  },
+  "syntheticUniverse": {
+    "venues": [
+      { "operatingMic": "ZZAA", "marketCountry": "QA", "segments": [] },
+      { "operatingMic": "ZZBB", "marketCountry": "QB", "segments": [] },
+      { "operatingMic": "ZZCC", "marketCountry": "QA", "segments": ["ZZC1", "ZZC2"] },
+      { "operatingMic": "ZZEE", "marketCountry": "QA", "segments": [] }
+    ],
+    "instruments": [
+      { "id": "INS-1001", "name": "Alpha Ordinary Share", "isin": "ZZ0000000A18", "listings": ["LST-1001"], "tradingLines": ["TL-1001", "TL-1002"] },
+      { "id": "INS-1002", "name": "Bravo Ordinary Share", "isin": "ZZ0000000B25", "listings": ["LST-2001", "LST-2002"], "tradingLines": ["TL-2001", "TL-2002"] },
+      { "id": "INS-1003", "name": "Charlie Ordinary Share", "isin": "ZZ0000000C32", "listings": ["LST-3001"], "tradingLines": ["TL-3001", "TL-3002"] },
+      { "id": "INS-1005", "name": "Echo Ordinary Share", "isin": null, "listings": ["LST-5001"], "tradingLines": [] },
+      { "id": "INS-6001", "name": "Delta Ordinary Share", "isin": "ZZ0000000D49", "listings": [], "tradingLines": ["TL-6001"] },
+      { "id": "INS-6002", "name": "Foxtrot Bond", "isin": null, "listings": [], "tradingLines": [] },
+      { "id": "INS-7001", "name": "Beta Class A Share", "isin": "ZZ0000000E55", "cusip": "ZZ0001A10", "listings": [], "tradingLines": [] },
+      { "id": "INS-7002", "name": "Beta Class B Share", "isin": "ZZ0000000F62", "listings": [], "tradingLines": [] },
+      { "id": "INS-8001", "name": "Gamma Depositary Receipt", "isin": "ZZ0000000G79", "listings": [], "tradingLines": [] },
+      { "id": "INS-8002", "name": "Gamma Underlying Share", "isin": "ZZ0000000H86", "listings": [], "tradingLines": [] },
+      { "id": "INS-1007", "name": "Kilo Ordinary Share (pre-succession)", "isin": "ZZ0000000J92", "listings": [], "tradingLines": [] },
+      { "id": "INS-1008", "name": "Kilo Ordinary Share (successor)", "isin": "ZZ0000000K16", "listings": [], "tradingLines": [] },
+      { "id": "INS-9001", "name": "Lima Ordinary Share", "isin": "ZZ0000000L23", "listings": [], "tradingLines": ["TL-9001"] },
+      { "id": "INS-9101", "name": "Synthetic option contract 1", "isin": null, "listings": [], "tradingLines": [] },
+      { "id": "INS-9102", "name": "Synthetic option contract 2", "isin": null, "listings": [], "tradingLines": [] },
+      { "id": "INS-9103", "name": "Synthetic option contract 3", "isin": null, "listings": [], "tradingLines": [] }
+    ],
+    "derivativeProducts": [ { "id": "DP-9001", "name": "Synthetic equity call option product", "upi": "SYNUPI000001", "contracts": ["INS-9101", "INS-9102", "INS-9103"] } ],
+    "listings": [
+      { "id": "LST-1001", "instrument": "INS-1001", "operatingMic": "ZZAA", "sedol": "BZ00015", "tickerHistory": [ { "ticker": "OLDT", "validTo": "2024-06-30" }, { "ticker": "SYNT", "validFrom": "2024-07-01" } ] },
+      { "id": "LST-2001", "instrument": "INS-1002", "operatingMic": "ZZAA", "sedol": "BZ00037" },
+      { "id": "LST-2002", "instrument": "INS-1002", "operatingMic": "ZZBB" },
+      { "id": "LST-3001", "instrument": "INS-1003", "operatingMic": "ZZCC" },
+      { "id": "LST-5001", "instrument": "INS-1005", "operatingMic": "ZZBB", "ticker": "SYNT" }
+    ],
+    "tradingLines": [
+      { "id": "TL-1001", "instrument": "INS-1001", "listing": "LST-1001", "mic": "ZZAA", "currency": "USD", "figi": "SYNFIGI00001" },
+      { "id": "TL-1002", "instrument": "INS-1001", "listing": "LST-1001", "mic": "ZZAA", "currency": "EUR" },
+      { "id": "TL-2001", "instrument": "INS-1002", "listing": "LST-2001", "mic": "ZZAA", "currency": "USD" },
+      { "id": "TL-2002", "instrument": "INS-1002", "listing": "LST-2002", "mic": "ZZBB", "currency": "USD" },
+      { "id": "TL-3001", "instrument": "INS-1003", "listing": "LST-3001", "mic": "ZZC1", "currency": "USD" },
+      { "id": "TL-3002", "instrument": "INS-1003", "listing": "LST-3001", "mic": "ZZC2", "currency": "USD" },
+      { "id": "TL-6001", "instrument": "INS-6001", "listing": null, "mic": "ZZEE", "currency": "GBP" },
+      { "id": "TL-9001", "instrument": "INS-9001", "listing": null, "mic": "ZZAA", "currency": "USD", "lifecycleStatus": "TERMINATED", "terminatedOn": "2025-01-31" }
+    ],
+    "placeholderIdentifiers": [
+      { "value": "SYNFIGI00002", "schemeId": "SCH-006", "targets": "LST-1001", "note": "Composite-level placeholder; mapping is provisional (GAP-01)." },
+      { "value": "SYNFIGI00003", "schemeId": "SCH-007", "targets": "INS-1001" }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "SCN-001", "title": "One instrument with multiple trading currencies",
+      "narrative": "Alpha Ordinary Share trades in USD and EUR on one operating venue. A consumer needs the venue admission, not a currency line.",
+      "inputData": { "instrument": "INS-1001", "listing": "LST-1001", "tradingLines": ["TL-1001 USD", "TL-1002 EUR"] },
+      "resolutionRequest": { "targetType": "LISTING", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000A18" } ], "context": { "mic": { "code": "ZZAA", "kind": "OPERATING" } } },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "LISTING", "enterpriseId": "LST-1001" } ],
+      "explanation": "The ISIN matches one instrument; the operating MIC filters to one listing. Both trading lines belong to that listing and are returned as related identities, not candidates, because the target type is LISTING.",
+      "patternIds": ["IDP-011"], "principleIds": ["PRN-002", "PRN-005"], "decisionIds": ["ADR-001", "ADR-004", "ADR-009"], "modelRefs": ["CE-017", "CE-018", "LE-038", "LE-039"]
+    },
+    {
+      "id": "SCN-002", "title": "One instrument traded on multiple MICs",
+      "narrative": "Bravo Ordinary Share is listed on two operating venues. The consumer names the venue.",
+      "inputData": { "instrument": "INS-1002", "listings": ["LST-2001 ZZAA", "LST-2002 ZZBB"] },
+      "resolutionRequest": { "targetType": "LISTING", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000B25" } ], "context": { "mic": { "code": "ZZBB", "kind": "OPERATING" } } },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "LISTING", "enterpriseId": "LST-2002" } ],
+      "explanation": "The MIC selects one of two listings. Without the MIC the result would be AMBIGUOUS.",
+      "patternIds": ["IDP-011"], "principleIds": ["PRN-002", "PRN-008"], "decisionIds": ["ADR-001", "ADR-014"], "modelRefs": ["CE-017", "CE-015", "LE-038"]
+    },
+    {
+      "id": "SCN-003", "title": "ISIN-only instrument resolution",
+      "narrative": "A consumer holds only an ISIN and wants the enterprise instrument.",
+      "inputData": { "instrument": "INS-1001" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000A18" } ] },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-1001" } ],
+      "explanation": "Instrument is the natural level for the ISIN. The result does not select a listing or line.",
+      "patternIds": ["IDP-001"], "principleIds": ["PRN-003", "PRN-005"], "decisionIds": ["ADR-002", "ADR-004"], "modelRefs": ["CE-001", "LE-013"]
+    },
+    {
+      "id": "SCN-004", "title": "ISIN-only trading line ambiguity",
+      "narrative": "A consumer supplies only an ISIN but asks for a trading line.",
+      "inputData": { "instrument": "INS-1002", "tradingLines": ["TL-2001", "TL-2002"] },
+      "resolutionRequest": { "targetType": "TRADING_LINE", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000B25" } ] },
+      "expectedOutcome": "AMBIGUOUS",
+      "expectedCandidates": [ { "targetType": "TRADING_LINE", "enterpriseId": "TL-2001" }, { "targetType": "TRADING_LINE", "enterpriseId": "TL-2002" } ],
+      "expectedReasonCodes": ["MULTIPLE_CANDIDATES", "MISSING_CONTEXT"],
+      "explanation": "Downward traversal from the instrument yields two active lines. The service lists both and does not pick one.",
+      "patternIds": ["IDP-001"], "principleIds": ["PRN-005", "PRN-008"], "decisionIds": ["ADR-004", "ADR-014"], "modelRefs": ["CE-018", "LE-039"]
+    },
+    {
+      "id": "SCN-005", "title": "ISIN + market country + trading currency ambiguity",
+      "narrative": "Charlie Ordinary Share has two segment-level lines in the same country and currency. The consumer supplies country and currency only.",
+      "inputData": { "instrument": "INS-1003", "tradingLines": ["TL-3001 ZZC1 USD", "TL-3002 ZZC2 USD"], "venueCountry": "QA" },
+      "resolutionRequest": { "targetType": "TRADING_LINE", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000C32" } ], "context": { "marketCountry": "QA", "tradingCurrency": "USD" } },
+      "expectedOutcome": "AMBIGUOUS",
+      "expectedCandidates": [ { "targetType": "TRADING_LINE", "enterpriseId": "TL-3001" }, { "targetType": "TRADING_LINE", "enterpriseId": "TL-3002" } ],
+      "expectedReasonCodes": ["MULTIPLE_CANDIDATES"],
+      "explanation": "ISIN + market country + trading currency is a candidate pattern and is not declared unique (LC-011). Two lines remain.",
+      "patternIds": ["IDP-010"], "principleIds": ["PRN-007", "PRN-008"], "decisionIds": ["ADR-004", "ADR-014"], "modelRefs": ["LC-011", "CE-018"]
+    },
+    {
+      "id": "SCN-006", "title": "ISIN + MIC + trading currency exact match",
+      "narrative": "A consumer wants the EUR line of Alpha on its operating venue.",
+      "inputData": { "instrument": "INS-1001", "tradingLines": ["TL-1001 USD", "TL-1002 EUR"] },
+      "resolutionRequest": { "targetType": "TRADING_LINE", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000A18" } ], "context": { "mic": { "code": "ZZAA", "kind": "OPERATING" }, "tradingCurrency": "EUR" } },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "TRADING_LINE", "enterpriseId": "TL-1002" } ],
+      "explanation": "Exactly one line passes both filters in this dataset. This is a data outcome, not a claim that the pattern is generally unique.",
+      "patternIds": ["IDP-013"], "principleIds": ["PRN-007", "PRN-005"], "decisionIds": ["ADR-004"], "modelRefs": ["CE-018", "LE-039"]
+    },
+    {
+      "id": "SCN-007", "title": "ISIN + MIC + trading currency ambiguity",
+      "narrative": "The consumer supplies the operating MIC of a venue with two segments, each quoting USD.",
+      "inputData": { "instrument": "INS-1003", "operatingMic": "ZZCC", "segments": ["ZZC1", "ZZC2"] },
+      "resolutionRequest": { "targetType": "TRADING_LINE", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000C32" } ], "context": { "mic": { "code": "ZZCC", "kind": "OPERATING" }, "tradingCurrency": "USD" } },
+      "expectedOutcome": "AMBIGUOUS",
+      "expectedCandidates": [ { "targetType": "TRADING_LINE", "enterpriseId": "TL-3001" }, { "targetType": "TRADING_LINE", "enterpriseId": "TL-3002" } ],
+      "expectedReasonCodes": ["MULTIPLE_CANDIDATES"],
+      "explanation": "An operating MIC matches every segment beneath it. ISIN + MIC + currency is therefore not unique here.",
+      "patternIds": ["IDP-013"], "principleIds": ["PRN-007", "PRN-008"], "decisionIds": ["ADR-004", "ADR-014"], "modelRefs": ["CC-010", "CE-015", "CE-016"]
+    },
+    {
+      "id": "SCN-008", "title": "SEDOL resolution",
+      "narrative": "A consumer supplies a SEDOL-like value and requests a listing.",
+      "inputData": { "sedol": "BZ00015", "assignmentTarget": "LST-1001" },
+      "resolutionRequest": { "targetType": "LISTING", "identifiers": [ { "schemeId": "SCH-002", "value": "BZ00015" } ] },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "LISTING", "enterpriseId": "LST-1001" } ],
+      "explanation": "The assignment in the SEDOL namespace targets the listing. The instrument INS-1001 is returned as a related identity.",
+      "patternIds": ["IDP-002"], "principleIds": ["PRN-004", "PRN-005"], "decisionIds": ["ADR-003", "ADR-004"], "modelRefs": ["CE-020", "LE-010", "LE-038"]
+    },
+    {
+      "id": "SCN-009", "title": "CUSIP resolution",
+      "narrative": "A consumer supplies a CUSIP-like value and requests an instrument.",
+      "inputData": { "cusip": "ZZ0001A10", "assignmentTarget": "INS-7001" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-003", "value": "ZZ0001A10" } ] },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-7001" } ],
+      "explanation": "The CUSIP namespace assignment targets the instrument. The value is not derived by parsing an ISIN.",
+      "patternIds": ["IDP-003"], "principleIds": ["PRN-004", "PRN-006"], "decisionIds": ["ADR-003"], "modelRefs": ["LE-010", "LE-013"]
+    },
+    {
+      "id": "SCN-010", "title": "FIGI resolution at trading line level",
+      "narrative": "A venue-level FIGI-like placeholder is supplied; the consumer asks for a trading line.",
+      "inputData": { "figi": "SYNFIGI00001", "assignmentTarget": "TL-1001", "formatValidity": "PLACEHOLDER_NOT_FORMAT_VALID" },
+      "resolutionRequest": { "targetType": "TRADING_LINE", "identifiers": [ { "schemeId": "SCH-005", "value": "SYNFIGI00001" } ] },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "TRADING_LINE", "enterpriseId": "TL-1001" } ],
+      "explanation": "FIGI is declared at trading line level in this proposal (unverified). Related composite and share class levels are covered by SCN-025 to SCN-027.",
+      "patternIds": ["IDP-005"], "principleIds": ["PRN-005"], "decisionIds": ["ADR-004"], "modelRefs": ["LE-039", "CE-018"]
+    },
+    {
+      "id": "SCN-011", "title": "Conflicting ISIN and SEDOL",
+      "narrative": "A source supplies the ISIN of Alpha together with a SEDOL-like value that is assigned to a listing of Bravo.",
+      "inputData": { "isin": "ZZ0000000A18 (INS-1001)", "sedol": "BZ00037 (LST-2001, INS-1002)" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000A18" }, { "schemeId": "SCH-002", "value": "BZ00037" } ] },
+      "expectedOutcome": "CONFLICTING_IDENTIFIERS",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-1001" }, { "targetType": "INSTRUMENT", "enterpriseId": "INS-1002" } ],
+      "expectedReasonCodes": ["IDENTIFIERS_DISJOINT"],
+      "explanation": "Each identifier resolves to a different instrument. The service reports both and does not choose; stewardship may later raise the issue.",
+      "patternIds": ["IDP-001", "IDP-002"], "principleIds": ["PRN-008", "PRN-014"], "decisionIds": ["ADR-014"], "modelRefs": ["CE-027", "LE-040"]
+    },
+    {
+      "id": "SCN-012", "title": "Identical ticker on different venues",
+      "narrative": "The ticker SYNT exists on ZZAA (Alpha) and on ZZBB (Echo). The consumer supplies ticker and MIC.",
+      "inputData": { "tickers": ["SYNT on ZZAA -> LST-1001", "SYNT on ZZBB -> LST-5001"] },
+      "resolutionRequest": { "targetType": "LISTING", "identifiers": [ { "schemeId": "SCH-009", "namespaceCode": "NS-TICKER-ZZAA", "value": "SYNT" } ], "context": { "mic": { "code": "ZZAA", "kind": "OPERATING" } } },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "LISTING", "enterpriseId": "LST-1001" } ],
+      "explanation": "The MIC selects the ticker namespace. The same symbol in the ZZBB namespace is a different assignment. See SCN-029 for the ticker alone.",
+      "patternIds": ["IDP-014"], "principleIds": ["PRN-004", "PRN-007"], "decisionIds": ["ADR-003", "ADR-004"], "modelRefs": ["CE-021", "LE-009"]
+    },
+    {
+      "id": "SCN-013", "title": "Operating MIC versus segment MIC",
+      "narrative": "The consumer supplies a segment MIC for the venue in SCN-007.",
+      "inputData": { "operatingMic": "ZZCC", "segmentMic": "ZZC1" },
+      "resolutionRequest": { "targetType": "TRADING_LINE", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000C32" } ], "context": { "mic": { "code": "ZZC1", "kind": "SEGMENT" }, "tradingCurrency": "USD" } },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "TRADING_LINE", "enterpriseId": "TL-3001" } ],
+      "explanation": "The segment MIC narrows to one line where the operating MIC (SCN-007) does not. The kind of MIC is stated by the caller.",
+      "patternIds": ["IDP-013"], "principleIds": ["PRN-005", "PRN-007"], "decisionIds": ["ADR-004"], "modelRefs": ["CC-010", "CE-016", "LE-037"]
+    },
+    {
+      "id": "SCN-014", "title": "Trading line without a formal listing",
+      "narrative": "Delta Ordinary Share trades on a venue that has not formally admitted it.",
+      "inputData": { "instrument": "INS-6001", "tradingLine": "TL-6001", "listing": null },
+      "resolutionRequest": { "targetType": "TRADING_LINE", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000D49" } ], "context": { "mic": { "code": "ZZEE", "kind": "OPERATING" }, "tradingCurrency": "GBP" } },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "TRADING_LINE", "enterpriseId": "TL-6001" } ],
+      "explanation": "The candidate has a null listing. Requesting target LISTING for the same inputs would return NOT_FOUND, not an invented listing (AQ-001).",
+      "patternIds": ["IDP-013"], "principleIds": ["PRN-002"], "decisionIds": ["ADR-001", "ADR-009"], "modelRefs": ["CR-015", "CE-018", "LE-039"]
+    },
+    {
+      "id": "SCN-015", "title": "Different equity share classes",
+      "narrative": "Beta has two share classes with distinct ISINs. A consumer resolves class A.",
+      "inputData": { "classA": "INS-7001", "classB": "INS-7002", "issuer": "Beta Holdings (synthetic)" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000E55" } ] },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-7001" } ],
+      "explanation": "Share classes are distinct instruments even with one issuer; the issuer is never a resolution key for an instrument (AQ-012).",
+      "patternIds": ["IDP-001"], "principleIds": ["PRN-003", "PRN-010"], "decisionIds": ["ADR-002"], "modelRefs": ["CE-009", "CG-003", "LE-014"]
+    },
+    {
+      "id": "SCN-016", "title": "Depositary receipt and its underlying instrument",
+      "narrative": "A receipt references an underlying share. The consumer resolves the receipt's ISIN.",
+      "inputData": { "receipt": "INS-8001", "underlying": "INS-8002" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000G79" } ] },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-8001" } ],
+      "explanation": "The receipt is its own instrument. The underlying INS-8002 is returned only as a related identity of type DEPOSITARY_UNDERLYING; it is not a candidate.",
+      "patternIds": ["IDP-001"], "principleIds": ["PRN-003", "PRN-010"], "decisionIds": ["ADR-002", "ADR-005"], "modelRefs": ["CE-011", "LE-024", "LE-029"]
+    },
+    {
+      "id": "SCN-017", "title": "Derivative product identifier",
+      "narrative": "A UPI-like placeholder is supplied. The consumer wants the product definition.",
+      "inputData": { "upi": "SYNUPI000001", "formatValidity": "PLACEHOLDER_NOT_FORMAT_VALID", "product": "DP-9001" },
+      "resolutionRequest": { "targetType": "DERIVATIVE_PRODUCT", "identifiers": [ { "schemeId": "SCH-012", "value": "SYNUPI000001" } ] },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "DERIVATIVE_PRODUCT", "enterpriseId": "DP-9001" } ],
+      "explanation": "A product identifier resolves to a product. See SCN-030 for the same value requested at contract level.",
+      "patternIds": ["IDP-020"], "principleIds": ["PRN-005", "PRN-010"], "decisionIds": ["ADR-004"], "modelRefs": ["CE-007", "LE-018"]
+    },
+    {
+      "id": "SCN-018", "title": "Instrument without an allocated ISIN",
+      "narrative": "A privately placed bond has no ISIN. Only the source system's own identifier exists.",
+      "inputData": { "instrument": "INS-6002", "sourceSystem": "SRC-ALPHA", "sourceId": "A-778" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-018", "namespaceCode": "NS-SRC-SRC-ALPHA", "sourceSystem": "SRC-ALPHA", "value": "A-778" } ] },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-6002" } ],
+      "explanation": "Enterprise identity does not require an ISIN. The source namespace makes the value interpretable.",
+      "patternIds": ["IDP-016"], "principleIds": ["PRN-003", "PRN-004"], "decisionIds": ["ADR-002", "ADR-003"], "modelRefs": ["LE-013", "LE-010"]
+    },
+    {
+      "id": "SCN-019", "title": "Historical ticker change",
+      "narrative": "Alpha's ticker was OLDT until 2024-06-30 and SYNT afterwards. A consumer resolves OLDT as of 2024-01-15.",
+      "inputData": { "listing": "LST-1001", "tickerHistory": ["OLDT to 2024-06-30", "SYNT from 2024-07-01"] },
+      "resolutionRequest": { "targetType": "LISTING", "identifiers": [ { "schemeId": "SCH-009", "namespaceCode": "NS-TICKER-ZZAA", "value": "OLDT" } ], "context": { "mic": { "code": "ZZAA", "kind": "OPERATING" } }, "temporal": { "businessEffective": "2024-01-15", "businessTimeGranularity": "DATE" } },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "LISTING", "enterpriseId": "LST-1001" } ],
+      "explanation": "Historical resolution is a temporal characteristic of the request, not a separate outcome. At current time the same request returns NOT_FOUND with reason RETIRED_IDENTIFIER.",
+      "patternIds": ["IDP-014"], "principleIds": ["PRN-011", "PRN-012"], "decisionIds": ["ADR-006", "ADR-015"], "modelRefs": ["PAT-001", "LE-010"]
+    },
+    {
+      "id": "SCN-020", "title": "Retrospectively corrected identifier assignment",
+      "narrative": "SEDOL-like BZ00026 was recorded on 2024-03-01 against LST-2001. On 2025-02-10 it was corrected to LST-2002 with business validity from 2024-03-01. A consumer replays what was known in 2024-12.",
+      "inputData": { "sedol": "BZ00026", "recorded2024-03-01": "LST-2001", "correctionRecorded2025-02-10": "LST-2002 (valid from 2024-03-01)" },
+      "resolutionRequest": { "targetType": "LISTING", "identifiers": [ { "schemeId": "SCH-002", "value": "BZ00026" } ], "temporal": { "businessEffective": "2024-06-01", "systemKnowledgeTimestamp": "2024-12-01T00:00:00Z" } },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "LISTING", "enterpriseId": "LST-2001" } ],
+      "explanation": "As known at 2024-12-01 the assignment pointed to LST-2001. With systemKnowledgeTimestamp after 2025-02-10 the result would be LST-2002. Both views are retained.",
+      "patternIds": ["IDP-002"], "principleIds": ["PRN-011", "PRN-012"], "decisionIds": ["ADR-006", "ADR-015"], "modelRefs": ["PAT-001", "LC-015", "LC-016"]
+    },
+    {
+      "id": "SCN-021", "title": "Delisted trading line",
+      "narrative": "Lima's USD line was terminated on 2025-01-31. A consumer asks about it as of 2025-06-01, accepting terminated lines.",
+      "inputData": { "tradingLine": "TL-9001", "lifecycleStatus": "TERMINATED", "terminatedOn": "2025-01-31" },
+      "resolutionRequest": { "targetType": "TRADING_LINE", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000L23" } ], "context": { "mic": { "code": "ZZAA", "kind": "OPERATING" }, "tradingCurrency": "USD" }, "temporal": { "businessEffective": "2025-06-01" }, "lifecyclePolicy": "INCLUDE_TERMINATED" },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "TRADING_LINE", "enterpriseId": "TL-9001" } ],
+      "explanation": "Terminated lines are returned only when requested, with lifecycleStatus TERMINATED. Under ACTIVE_ONLY the outcome would be NOT_FOUND.",
+      "patternIds": ["IDP-013"], "principleIds": ["PRN-011"], "decisionIds": ["ADR-015"], "modelRefs": ["CL-12", "LE-039"]
+    },
+    {
+      "id": "SCN-022", "title": "Corporate action resulting in a successor instrument",
+      "narrative": "Kilo's instrument was succeeded by a new instrument on 2025-03-01. A consumer resolves the old ISIN as of 2025-06-01.",
+      "inputData": { "old": "INS-1007", "successor": "INS-1008", "effective": "2025-03-01" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000J92" } ], "temporal": { "businessEffective": "2025-06-01" }, "lifecyclePolicy": "INCLUDE_TERMINATED" },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-1007" } ],
+      "explanation": "The old identity matches and is reported TERMINATED, with INS-1008 as a SUCCESSION related identity. The service does not redirect automatically; succession is not merge (ADR-008, ADR-016).",
+      "patternIds": ["IDP-001"], "principleIds": ["PRN-013", "PRN-011"], "decisionIds": ["ADR-008", "ADR-016"], "modelRefs": ["CE-023", "CE-026", "LE-029"]
+    },
+    {
+      "id": "SCN-023", "title": "Incorrect source identity mapping",
+      "narrative": "Source SRC-BETA maps its identifier B-501 to Alpha, but stewardship has flagged the mapping SUSPECT pending correction.",
+      "inputData": { "sourceSystem": "SRC-BETA", "sourceId": "B-501", "mappedTo": "INS-1001", "assignmentStatus": "SUSPECT" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-018", "namespaceCode": "NS-SRC-SRC-BETA", "sourceSystem": "SRC-BETA", "value": "B-501" } ] },
+      "expectedOutcome": "PROVISIONAL_MATCH",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-1001" } ],
+      "expectedReasonCodes": ["SUSPECT_ASSIGNMENT"],
+      "explanation": "A match through a suspect assignment is provisional. Correction is a controlled mastering action that preserves the original assertion (ADR-016).",
+      "patternIds": ["IDP-016"], "principleIds": ["PRN-014", "PRN-008"], "decisionIds": ["ADR-007", "ADR-016"], "modelRefs": ["CL-08", "LE-040"]
+    },
+    {
+      "id": "SCN-024", "title": "Lookup returning no match",
+      "narrative": "A consumer supplies a check-digit-valid but unallocated-in-enterprise ISIN-like value.",
+      "inputData": { "isin": "ZZ0000000M30", "knownToEnterprise": false },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000M30" } ] },
+      "expectedOutcome": "NOT_FOUND",
+      "expectedCandidates": [],
+      "expectedReasonCodes": ["UNKNOWN_IDENTIFIER"],
+      "explanation": "The value is well-formed but no assignment exists. A lookup never creates identity (ADR-012).",
+      "patternIds": ["IDP-001"], "principleIds": ["PRN-003"], "decisionIds": ["ADR-012"], "modelRefs": ["LE-010"]
+    },
+    {
+      "id": "SCN-025", "title": "Share Class FIGI resolution at instrument level",
+      "narrative": "A share-class-level placeholder identifier is supplied; the consumer wants the instrument.",
+      "inputData": { "shareClassFigi": "SYNFIGI00003", "assignmentTarget": "INS-1001", "formatValidity": "PLACEHOLDER_NOT_FORMAT_VALID" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-007", "value": "SYNFIGI00003" } ] },
+      "expectedOutcome": "EXACT_MATCH",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-1001" } ],
+      "explanation": "Direct match at the declared instrument level.",
+      "patternIds": ["IDP-007"], "principleIds": ["PRN-005"], "decisionIds": ["ADR-004"], "modelRefs": ["CE-009", "LE-013"]
+    },
+    {
+      "id": "SCN-026", "title": "Share Class FIGI requested at trading line level",
+      "narrative": "The same share class placeholder is supplied but a trading line is requested.",
+      "inputData": { "shareClassFigi": "SYNFIGI00003", "instrument": "INS-1001", "tradingLines": ["TL-1001", "TL-1002"] },
+      "resolutionRequest": { "targetType": "TRADING_LINE", "identifiers": [ { "schemeId": "SCH-007", "value": "SYNFIGI00003" } ] },
+      "expectedOutcome": "AMBIGUOUS",
+      "expectedCandidates": [ { "targetType": "TRADING_LINE", "enterpriseId": "TL-1001" }, { "targetType": "TRADING_LINE", "enterpriseId": "TL-1002" } ],
+      "expectedReasonCodes": ["MULTIPLE_CANDIDATES", "MISSING_CONTEXT"],
+      "explanation": "Downward traversal yields two lines; the service reports both. Resolution level differs between SCN-010, SCN-025 and SCN-026.",
+      "patternIds": ["IDP-007"], "principleIds": ["PRN-005", "PRN-008"], "decisionIds": ["ADR-004", "ADR-014"], "modelRefs": ["CE-018", "LE-039"]
+    },
+    {
+      "id": "SCN-027", "title": "Composite-level FIGI placeholder",
+      "narrative": "A composite-level placeholder is supplied. The model has no market-country grouping entity.",
+      "inputData": { "compositeFigi": "SYNFIGI00002", "provisionalTarget": "LST-1001", "formatValidity": "PLACEHOLDER_NOT_FORMAT_VALID" },
+      "resolutionRequest": { "targetType": "LISTING", "identifiers": [ { "schemeId": "SCH-006", "value": "SYNFIGI00002" } ] },
+      "expectedOutcome": "PROVISIONAL_MATCH",
+      "expectedCandidates": [ { "targetType": "LISTING", "enterpriseId": "LST-1001" } ],
+      "expectedReasonCodes": ["TARGET_LEVEL_NOT_SUPPORTED"],
+      "explanation": "The mapping is provisional until the grouping concept is resolved (GAP-01, AQ-025).",
+      "patternIds": ["IDP-006"], "principleIds": ["PRN-005", "PRN-001"], "decisionIds": ["ADR-004", "ADR-014"], "modelRefs": ["CE-017", "LE-038"]
+    },
+    {
+      "id": "SCN-028", "title": "Invalid identifier",
+      "narrative": "An ISIN-like value has a wrong check digit.",
+      "inputData": { "isin": "ZZ0000000A19" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-001", "value": "ZZ0000000A19" } ] },
+      "expectedOutcome": "INVALID_IDENTIFIER",
+      "expectedCandidates": [],
+      "expectedReasonCodes": ["CHECK_DIGIT_FAILED"],
+      "explanation": "Validation precedes matching. Whether the check algorithm is correct is itself unverified; the outcome depends on the validated scheme rule.",
+      "patternIds": ["IDP-001"], "principleIds": ["PRN-008"], "decisionIds": ["ADR-014"], "modelRefs": ["LE-007"]
+    },
+    {
+      "id": "SCN-029", "title": "Ticker without venue context",
+      "narrative": "A consumer supplies only the ticker SYNT.",
+      "inputData": { "ticker": "SYNT", "existsOn": ["ZZAA", "ZZBB"] },
+      "resolutionRequest": { "targetType": "LISTING", "identifiers": [ { "schemeId": "SCH-009", "value": "SYNT" } ] },
+      "expectedOutcome": "INSUFFICIENT_CONTEXT",
+      "expectedCandidates": [],
+      "expectedReasonCodes": ["MISSING_CONTEXT", "NO_MATCHING_PATTERN"],
+      "explanation": "Ticker has no global namespace; no catalogue pattern accepts a ticker alone. The service reports missing context rather than guessing.",
+      "patternIds": ["IDP-014"], "principleIds": ["PRN-007", "PRN-008"], "decisionIds": ["ADR-004", "ADR-014"], "modelRefs": ["CE-021"]
+    },
+    {
+      "id": "SCN-030", "title": "UPI requested at contract level",
+      "narrative": "The same product identifier is supplied but contract-level identity is requested.",
+      "inputData": { "upi": "SYNUPI000001", "contracts": ["INS-9101", "INS-9102", "INS-9103"] },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "identifiers": [ { "schemeId": "SCH-012", "value": "SYNUPI000001" } ] },
+      "expectedOutcome": "AMBIGUOUS",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-9101" }, { "targetType": "INSTRUMENT", "enterpriseId": "INS-9102" }, { "targetType": "INSTRUMENT", "enterpriseId": "INS-9103" } ],
+      "expectedReasonCodes": ["MULTIPLE_CANDIDATES"],
+      "explanation": "A product identifier is not a contract key. Product identity and contract identity are separate (AQ-011).",
+      "patternIds": ["IDP-020"], "principleIds": ["PRN-005", "PRN-010"], "decisionIds": ["ADR-004", "ADR-014"], "modelRefs": ["CE-007", "CE-008", "CC-009"]
+    },
+    {
+      "id": "SCN-031", "title": "Derivative contract by economic terms",
+      "narrative": "A trade feed lacks an identifier but states the product, underlying, expiry, strike and right.",
+      "inputData": { "terms": { "derivativeProductId": "DP-9001", "underlyingInstrumentId": "INS-1001", "expiryDate": "2027-03-19", "strike": "100", "optionRight": "CALL" }, "matchesOnTerms": "INS-9102" },
+      "resolutionRequest": { "targetType": "INSTRUMENT", "economicTerms": { "derivativeProductId": "DP-9001", "underlyingInstrumentId": "INS-1001", "expiryDate": "2027-03-19", "strike": "100", "optionRight": "CALL" } },
+      "expectedOutcome": "PROVISIONAL_MATCH",
+      "expectedCandidates": [ { "targetType": "INSTRUMENT", "enterpriseId": "INS-9102" } ],
+      "expectedReasonCodes": ["ECONOMIC_TERMS_ONLY"],
+      "explanation": "Economic-term equality suggests a candidate but does not prove identity; at most PROVISIONAL_MATCH (RUL-008).",
+      "patternIds": ["IDP-021"], "principleIds": ["PRN-007", "PRN-010"], "decisionIds": ["ADR-004", "ADR-014"], "modelRefs": ["CE-008", "LE-019", "LE-020"]
+    }
+  ]
+}

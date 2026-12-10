@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quality and assurance - Enterprise Financial Instrument Master</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">JI</span>
+        <span><strong>Jasper Insight</strong><small>Architecture Portfolio</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="vision.html">Vision &amp; scope</a><a href="principles.html">Principles</a><a href="glossary.html">Glossary</a><a href="standards.html">Standards</a><a href="conceptual-model.html">Conceptual model</a><a href="logical-model.html">Logical model</a><a href="schemes.html">Identifier schemes</a><a href="patterns.html">Identification patterns</a><a href="identity-resolution.html">Identity resolution</a><a href="temporal-architecture.html">Temporal architecture</a><a href="corporate-actions.html">Corporate actions</a><a href="instrument-lifecycle.html">Instrument lifecycle</a><a href="decisions.html">Architecture decisions</a><a href="open-questions.html">Open questions</a><a href="api-contract.html">API contract</a><a href="scenarios.html">Worked scenarios</a><a href="quality.html" class="active">Quality &amp; assurance</a><a href="demonstrators.html">Interactive demonstrators</a></nav>
+    </div>
+  </header>
+  <nav class="breadcrumb" aria-label="Breadcrumb">Home / Quality and assurance</nav>
+  <main id="main-content">
+<section class="page-heading"><p class="eyebrow">Assurance, not readiness</p><h1>Quality and assurance</h1></section>
+<h2>Automated test results</h2>
+<div class="status-grid">
+  <article class="status-card pass"><strong>44</strong><span>Identity passes</span></article>
+  <article class="status-card fail"><strong>0</strong><span>Identity failures</span></article>
+  <article class="status-card warn"><strong>1</strong><span>Unsupported identity scenarios</span></article>
+  <article class="status-card pass"><strong>106</strong><span>Temporal passes</span></article>
+  <article class="status-card fail"><strong>0</strong><span>Temporal failures</span></article>
+  <article class="status-card warn"><strong>44</strong><span>Structural checks passed</span></article>
+</div>
+<h2>Repository structural validation</h2>
+<p><strong>44</strong> passed, <strong>0</strong> failed, <strong>1</strong> warning. OpenAPI local references and operations were checked structurally; this is not full OpenAPI conformance validation.</p>
+<h2>Unsupported scenarios</h2><ul><li><strong>SCN-020</strong>: Retrospective SEDOL correction history exists only as narrative inputData in the synthetic Phase 04 universe.</li></ul>
+<h2>Architecture inconsistencies</h2>
+<div class="tag-grid"><span class="tag">AI-01 inclusive / half-open boundary</span><span class="tag">AI-02 namespace exclusivity</span><span class="tag">AI-03 integrity outcomes</span><span class="tag">AI-04 lifecycle naming</span><span class="tag">AI-05 missing fixture history</span><span class="tag">AI-06 partial identifiers</span></div>
+<h2>Model gaps</h2><ul><li><strong>GAP-T1</strong>: Source observation, source publication and ingestion times are not modelled; LE-040 carries only sourceEffectiveDate and PAT-001 recorded times.</li><li><strong>GAP-T2</strong>: No merge or unmerge event entity, no survivor/original-identity relation, no stewardship approval entity.</li><li><strong>GAP-T3</strong>: CL-08 assignment status lacks RETIRED and PENDING; CL-12 lifecycle status lacks distinct terminal states and termination reason; no lifecycle code list for source identity mappings (CANDIDATE, REJECTED).</li><li><strong>GAP-T4</strong>: No business-time granularity attribute or time-zone/calendar attribute; PAT-001 datatype for validFrom/validTo is Date only. Phase 04 ticker history uses an inclusive-style validTo.</li><li><strong>GAP-T5</strong>: No lifecycle transition entity or event-to-transition link; the corporate action entity has no explicit effective-time versus announcement-time attributes beyond provisional attributes.</li><li><strong>GAP-T6</strong>: No namespace attribute declaring whether identifier values are exclusive across targets or may be reused.</li><li><strong>GAP-01</strong>: No conceptual or logical entity represents a market-country-level grouping of listings, which some composite identifiers are described as denoting. Composite FIGI is therefore mapped provisionally to LISTING.</li><li><strong>GAP-02</strong>: Identifier Namespace has a single resolutionTargetKindCode (LA-009-06). Schemes whose assignments target several levels need one namespace per target level or a multi-valued target.</li></ul>
+<h2>Outstanding open questions</h2>
+<p>32 open architecture questions remain; see <a href="open-questions.html">the open-question register</a>. Standards, licensing and specific allocation behaviour require external verification.</p>
+<h2>Engine limitations</h2>
+<ul><li>The in-memory identity registry is date-granular; timestamp granularity is primarily supported by the temporal query engine.</li><li>No probabilistic matching or mastering workflow is implemented.</li><li>Browser entitlements are illustrative and are not a production security boundary.</li><li>The instrument explorer has a smoke test status only for this phase.</li></ul>
+<p class="notice"><strong>Validation timestamp:</strong> 2026-12-10T21:30:20Z UTC</p>
+</main>
+  <footer class="site-footer">
+    <div><strong>Enterprise Financial Instrument Master</strong><br>Model as Code and Executable Architecture</div>
+    <div>Proposed architecture case study. Synthetic data only.</div>
+  </footer>
+  <script type="module" src="assets/site.js"></script>
+  
+</body>
+</html>

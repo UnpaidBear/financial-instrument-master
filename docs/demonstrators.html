@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive demonstrators - Enterprise Financial Instrument Master</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">JI</span>
+        <span><strong>Jasper Insight</strong><small>Architecture Portfolio</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="vision.html">Vision &amp; scope</a><a href="principles.html">Principles</a><a href="glossary.html">Glossary</a><a href="standards.html">Standards</a><a href="conceptual-model.html">Conceptual model</a><a href="logical-model.html">Logical model</a><a href="schemes.html">Identifier schemes</a><a href="patterns.html">Identification patterns</a><a href="identity-resolution.html">Identity resolution</a><a href="temporal-architecture.html">Temporal architecture</a><a href="corporate-actions.html">Corporate actions</a><a href="instrument-lifecycle.html">Instrument lifecycle</a><a href="decisions.html">Architecture decisions</a><a href="open-questions.html">Open questions</a><a href="api-contract.html">API contract</a><a href="scenarios.html">Worked scenarios</a><a href="quality.html">Quality &amp; assurance</a><a href="demonstrators.html" class="active">Interactive demonstrators</a></nav>
+    </div>
+  </header>
+  <nav class="breadcrumb" aria-label="Breadcrumb">Home / Interactive demonstrators</nav>
+  <main id="main-content">
+<section class="page-heading"><p class="eyebrow">Executable architecture</p><h1>Interactive demonstrators</h1>
+<p>These browser demonstrations execute the existing Phase 06 JavaScript engines over synthetic fixtures. Entitlements are illustrative only.</p></section>
+<nav class="demo-tabs" aria-label="Demonstrator sections">
+  <a href="#identity-explorer">Identity Resolution</a><a href="#temporal-explorer">Bitemporal Explorer</a><a href="#instrument-explorer">Instrument Explorer</a>
+</nav>
+<section id="identity-explorer" class="demo-section">
+  <h2>Identity Resolution Explorer</h2>
+  <div class="control-grid">
+    <label>Worked scenario<select id="identity-scenario"></select></label>
+    <label>Resolution target<select id="identity-target"><option>INSTRUMENT</option><option>LISTING</option><option>TRADING_LINE</option><option>DERIVATIVE_PRODUCT</option></select></label>
+    <label>Identifier scheme<select id="identity-scheme"></select></label>
+    <label>Synthetic identifier value<input id="identity-value" type="text"></label>
+    <label>Namespace<input id="identity-namespace" type="text"></label>
+    <label>Market country<input id="identity-country" type="text" placeholder="e.g. QA"></label>
+    <label>MIC<input id="identity-mic" type="text" placeholder="e.g. ZZAA"></label>
+    <label>MIC kind<select id="identity-mic-kind"><option>OPERATING</option><option>SEGMENT</option><option>UNSPECIFIED</option></select></label>
+    <label>Trading currency<input id="identity-currency" type="text" placeholder="e.g. GBP"></label>
+    <label>Source system<input id="identity-source" type="text"></label>
+    <label>Business effective date<input id="identity-business-time" type="date" value="2026-01-15"></label>
+    <label>System knowledge timestamp<input id="identity-known-at" type="datetime-local" step="1"></label>
+    <label><input id="identity-entitled" type="checkbox"> Caller entitled to restricted identifiers</label>
+  </div>
+  <button id="identity-run" class="button" type="button">Resolve identifier</button>
+  <div id="identity-output" class="output-grid" aria-live="polite"></div>
+</section>
+<section id="temporal-explorer" class="demo-section">
+  <h2>Bitemporal Explorer</h2>
+  <div class="control-grid">
+    <label>Temporal scenario<select id="temporal-scenario"></select></label>
+    <label>Query<select id="temporal-query"></select></label>
+    <label>Business effective time<input id="temporal-business-time" type="text"></label>
+    <label>Business granularity<select id="temporal-granularity"><option>DATE</option><option>TIMESTAMP</option></select></label>
+    <label>System knowledge timestamp<input id="temporal-known-at" type="text"></label>
+  </div>
+  <button id="temporal-run" class="button" type="button">Evaluate query</button>
+  <div id="temporal-output" class="output-grid" aria-live="polite"></div>
+  <div id="temporal-timeline" class="timeline"></div>
+</section>
+<section id="instrument-explorer" class="demo-section">
+  <h2>Financial Instrument Explorer</h2>
+  <div class="control-grid">
+    <label>Financial instrument<select id="instrument-select"></select></label>
+  </div>
+  <div id="instrument-output" class="output-grid" aria-live="polite"></div>
+</section>
+</main>
+  <footer class="site-footer">
+    <div><strong>Enterprise Financial Instrument Master</strong><br>Model as Code and Executable Architecture</div>
+    <div>Proposed architecture case study. Synthetic data only.</div>
+  </footer>
+  <script type="module" src="assets/site.js"></script>
+  <script type="module" src="assets/identity.js"></script><script type="module" src="assets/temporal.js"></script><script type="module" src="assets/instrument.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { evaluateQuery } from "./engines/temporal-engine.mjs";
 
-const temporalUrl = "../data/";
+const temporalUrl = new URL("../data/", import.meta.url).href;
 const [scenarioDoc, rulesDoc] = await Promise.all([
   fetch(temporalUrl + "temporal-resolution-scenarios.json").then((r) => r.json()),
   fetch(temporalUrl + "temporal-rules.json").then((r) => r.json()),

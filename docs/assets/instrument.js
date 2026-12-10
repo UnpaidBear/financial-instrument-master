@@ -1,6 +1,6 @@
 import { createExplorer } from "./engines/instrument-engine.mjs";
 
-const url = "../data/";
+const url = new URL("../data/", import.meta.url).href;
 const doc = await fetch(url + "identity-resolution-scenarios.json").then((r) => r.json());
 const lifecycleDoc = await fetch(url + "corporate-action-impact.json").then((r) => r.json());
 const select = document.querySelector("#instrument-select");

@@ -5,7 +5,7 @@ import {
   contractTermsFromInputData,
 } from "./engines/identity-engine.mjs";
 
-const dataUrl = "../data/";
+const dataUrl = new URL("../data/", import.meta.url).href;
 const [scenarioDoc, schemesDoc, patternsDoc] = await Promise.all([
   fetch(dataUrl + "identity-resolution-scenarios.json").then((r) => r.json()),
   fetch(dataUrl + "identifier-schemes.json").then((r) => r.json()),

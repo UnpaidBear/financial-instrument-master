@@ -548,29 +548,31 @@ def synthetic_validation_results(sources):
     }
 
 
-def source_revision():
-    paths = [
-        path
-        for directory in (
-            "glossary/concepts",
-            "glossary/extensions",
-            "models/conceptual/entities",
-            "models/conceptual/relationships",
-            "models/conceptual/generalisations",
-            "models/conceptual/constraints",
-        )
-        for path in (ROOT / directory).glob("*.yaml")
-    ]
-    paths.extend((
-        ROOT / "models/conceptual/model.yaml",
-        LOGICAL_MODEL,
-        ROOT / "architecture" / "principles.md",
-    ))
+def source_revision(paths=None, root=ROOT):
+    if paths is None:
+        paths = [
+            path
+            for directory in (
+                "glossary/concepts",
+                "glossary/extensions",
+                "models/conceptual/entities",
+                "models/conceptual/relationships",
+                "models/conceptual/generalisations",
+                "models/conceptual/constraints",
+            )
+            for path in (root / directory).glob("*.yaml")
+        ]
+        paths.extend((
+            root / "models/conceptual/model.yaml",
+            LOGICAL_MODEL,
+            root / "architecture" / "principles.md",
+        ))
     digest = hashlib.sha256()
-    for path in sorted(paths, key=lambda item: item.relative_to(ROOT).as_posix()):
-        digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
+    for path in sorted(paths, key=lambda item: item.relative_to(root).as_posix()):
+        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
         digest.update(b"\0")
-        digest.update(path.read_bytes())
+        normalized_text = path.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        digest.update(normalized_text.encode("utf-8"))
         digest.update(b"\0")
     return "sha256:" + digest.hexdigest()
 

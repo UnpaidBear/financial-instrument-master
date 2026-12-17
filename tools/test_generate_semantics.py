@@ -241,6 +241,23 @@ print(hashlib.sha256(content.encode('utf-8')).hexdigest())
             ).strip())
         self.assertEqual(digests[0], digests[1])
 
+    def test_source_revision_is_line_ending_independent(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            lf_root = root / "lf"
+            crlf_root = root / "crlf"
+            relative = Path("models") / "conceptual" / "model.yaml"
+            lf_path = lf_root / relative
+            crlf_path = crlf_root / relative
+            lf_path.parent.mkdir(parents=True)
+            crlf_path.parent.mkdir(parents=True)
+            lf_path.write_bytes(b"version: 1\nname: model\n")
+            crlf_path.write_bytes(b"version: 1\r\nname: model\r\n")
+            self.assertEqual(
+                semantic.source_revision([lf_path], lf_root),
+                semantic.source_revision([crlf_path], crlf_root),
+            )
+
     def test_check_rejects_missing_or_stale_turtle(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "ontology.ttl"

@@ -21,7 +21,7 @@
     "unsupportedConstraints": 10
   },
   "namespace": "https://unpaidbear.github.io/financial-instrument-master/semantic/#",
-  "sourceRevision": "sha256:6e7a0961f3b9e598639bbab715c59a3aa8f6f66c25fe5f011eb75de358ebca8e",
+  "sourceRevision": "sha256:08abc5cdc05d378f28769ac904ce4199ca185ae3906641efee174ec2cf1d0aeb",
   "sourceVersions": {
     "conceptual": "0.1.0",
     "logical": "0.1.0"

@@ -5,24 +5,46 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
-fim:CE-009 a owl:Class ;
-    rdfs:label "Share Class" ;
-    rdfs:comment "Class-level specialisation of an Equity Instrument having a common set of economic rights for one issuer." ;
-    rdfs:subClassOf fim:CE-003 ;
-    fim:referencesConcept fim:CON-006 .
+fim:CG-001 a fim:ConceptualGeneralisation ;
+    rdfs:label "Financial Instrument structural kinds" ;
+    fim:groupChild fim:CE-002,
+        fim:CE-005,
+        fim:CE-006 ;
+    fim:groupParent fim:CE-001 ;
+    fim:referencesConcept fim:CON-001,
+        fim:CON-002,
+        fim:CON-010 .
 
-fim:CE-010 a owl:Class ;
-    rdfs:label "Fund Share Class" ;
-    rdfs:comment "Class-level specialisation of a Fund Interest having common rights, fees or currency denomination; the investable unit, distinct from the Fund." ;
-    rdfs:subClassOf fim:CE-005 ;
+fim:CG-002 a fim:ConceptualGeneralisation ;
+    rdfs:label "Security kinds" ;
+    fim:groupChild fim:CE-003,
+        fim:CE-004,
+        fim:CE-011 ;
+    fim:groupParent fim:CE-002 ;
+    fim:referencesConcept fim:CON-002,
+        fim:CON-005,
+        fim:CON-007,
+        fim:CON-013 .
+
+fim:CG-003 a fim:ConceptualGeneralisation ;
+    rdfs:label "Equity specialisation" ;
+    fim:groupChild fim:CE-009 ;
+    fim:groupParent fim:CE-003 ;
+    fim:referencesConcept fim:CON-005,
+        fim:CON-006 .
+
+fim:CG-004 a fim:ConceptualGeneralisation ;
+    rdfs:label "Fund interest specialisation" ;
+    fim:groupChild fim:CE-010 ;
+    fim:groupParent fim:CE-005 ;
     fim:referencesConcept fim:CON-009 .
 
-fim:CE-011 a owl:Class ;
-    rdfs:label "Depositary Receipt" ;
-    rdfs:comment "A security representing ownership of underlying securities held by a depositary; a distinct instrument from its underlying." ;
-    rdfs:subClassOf fim:CE-002 ;
-    fim:referencesConcept fim:CON-013,
-        fim:CON-014 .
+fim:CG-005 a fim:ConceptualGeneralisation ;
+    rdfs:label "Derivative specialisation" ;
+    fim:groupChild fim:CE-008 ;
+    fim:groupParent fim:CE-006 ;
+    fim:referencesConcept fim:CON-010,
+        fim:CON-012 .
 
 fim:CON-003 a skos:Concept ;
     skos:definition "A specific issuance event or tranche by which an issuer creates securities with defined terms." ;
@@ -391,35 +413,34 @@ fim:PGX-010 a skos:Concept ;
 
 fim:approvalStatus a owl:AnnotationProperty .
 
+fim:groupChild a owl:AnnotationProperty .
+
+fim:groupParent a owl:AnnotationProperty .
+
 fim:referencesConcept a owl:AnnotationProperty .
 
 fim:sourceEntity a owl:AnnotationProperty .
 
 fim:targetEntity a owl:AnnotationProperty .
 
-fim:CE-003 a owl:Class ;
-    rdfs:label "Equity Instrument" ;
-    rdfs:comment "A security representing an ownership interest in an issuer." ;
+fim:CE-009 a owl:Class ;
+    rdfs:label "Share Class" ;
+    rdfs:comment "Class-level specialisation of an Equity Instrument having a common set of economic rights for one issuer." ;
+    rdfs:subClassOf fim:CE-003 ;
+    fim:referencesConcept fim:CON-006 .
+
+fim:CE-010 a owl:Class ;
+    rdfs:label "Fund Share Class" ;
+    rdfs:comment "Class-level specialisation of a Fund Interest having common rights, fees or currency denomination; the investable unit, distinct from the Fund." ;
+    rdfs:subClassOf fim:CE-005 ;
+    fim:referencesConcept fim:CON-009 .
+
+fim:CE-011 a owl:Class ;
+    rdfs:label "Depositary Receipt" ;
+    rdfs:comment "A security representing ownership of underlying securities held by a depositary; a distinct instrument from its underlying." ;
     rdfs:subClassOf fim:CE-002 ;
-    fim:referencesConcept fim:CON-005 .
-
-fim:CE-004 a owl:Class ;
-    rdfs:label "Debt Instrument" ;
-    rdfs:comment "A security representing a repayment obligation of an issuer." ;
-    rdfs:subClassOf fim:CE-002 ;
-    fim:referencesConcept fim:CON-007 .
-
-fim:CE-006 a owl:Class ;
-    rdfs:label "Derivative" ;
-    rdfs:comment "A financial instrument whose value depends on one or more underlying instruments or reference variables." ;
-    rdfs:subClassOf fim:CE-001 ;
-    fim:referencesConcept fim:CON-010 .
-
-fim:CE-008 a owl:Class ;
-    rdfs:label "Derivative Contract" ;
-    rdfs:comment "A specific derivative with defined terms, as a bilateral contract or standardised series, with its own instrument identity." ;
-    rdfs:subClassOf fim:CE-006 ;
-    fim:referencesConcept fim:CON-012 .
+    fim:referencesConcept fim:CON-013,
+        fim:CON-014 .
 
 fim:CE-025 a owl:Class ;
     rdfs:label "Classification Scheme" ;
@@ -433,46 +454,11 @@ fim:CE-031 a owl:Class ;
         fim:CON-038,
         fim:CON-039 .
 
-fim:CON-001 a skos:Concept ;
-    skos:definition "A contract or claim with defined economic rights that can be held, traded or referenced for financial purposes." ;
-    skos:inScheme fim:scheme-glossary ;
-    skos:prefLabel "Financial Instrument" ;
-    skos:scopeNote "Supertype in this vocabulary. Not all instruments are securities. Distinct from Listing and Trading Line." ;
-    fim:approvalStatus "Proposed" .
-
-fim:CON-002 a skos:Concept ;
-    skos:definition "A financial instrument that is issued in a form capable of being transferred or traded as a class of fungible units." ;
-    skos:inScheme fim:scheme-glossary ;
-    skos:prefLabel "Security" ;
-    skos:scopeNote "Subtype of Financial Instrument. Legal and regulatory definitions of \"security\" vary by jurisdiction and are not adopted here (requires external verification)." ;
-    fim:approvalStatus "Proposed" .
-
 fim:CON-004 a skos:Concept ;
     skos:definition "An organisation that creates and is obligated under a security or other instrument." ;
     skos:inScheme fim:scheme-glossary ;
     skos:prefLabel "Issuer" ;
     skos:scopeNote "Distinct from Fund manager, listing venue and Underlying Instrument reference entity. Issuer identity is separate from instrument identity." ;
-    fim:approvalStatus "Proposed" .
-
-fim:CON-005 a skos:Concept ;
-    skos:definition "A security representing an ownership interest in an issuer." ;
-    skos:inScheme fim:scheme-glossary ;
-    skos:prefLabel "Equity Instrument" ;
-    skos:scopeNote "Subtype of Security. Rights are defined per Share Class." ;
-    fim:approvalStatus "Proposed" .
-
-fim:CON-006 a skos:Concept ;
-    skos:definition "A category of equity of one issuer with a common set of Economic Rights." ;
-    skos:inScheme fim:scheme-glossary ;
-    skos:prefLabel "Share Class" ;
-    skos:scopeNote "Distinct from Fund Share Class and from Listing. Two classes of the same issuer are different instruments." ;
-    fim:approvalStatus "Proposed" .
-
-fim:CON-007 a skos:Concept ;
-    skos:definition "A security representing a repayment obligation of an issuer, with terms such as principal, coupon and maturity." ;
-    skos:inScheme fim:scheme-glossary ;
-    skos:prefLabel "Debt Instrument" ;
-    skos:scopeNote "Subtype of Security. Distinct per Security Issue where terms differ." ;
     fim:approvalStatus "Proposed" .
 
 fim:CON-008 a skos:Concept ;
@@ -482,32 +468,11 @@ fim:CON-008 a skos:Concept ;
     skos:scopeNote "Distinct from its share classes and from its manager. A fund may be a legal entity or a contractual arrangement; the distinction is unresolved." ;
     fim:approvalStatus "Proposed" .
 
-fim:CON-010 a skos:Concept ;
-    skos:definition "A financial instrument whose value depends on one or more Underlying Instruments or reference variables." ;
-    skos:inScheme fim:scheme-glossary ;
-    skos:prefLabel "Derivative" ;
-    skos:scopeNote "Umbrella for Derivative Product and Derivative Contract." ;
-    fim:approvalStatus "Proposed" .
-
 fim:CON-011 a skos:Concept ;
     skos:definition "A standardised definition of a derivative type or template, from which contracts are created." ;
     skos:inScheme fim:scheme-glossary ;
     skos:prefLabel "Derivative Product" ;
     skos:scopeNote "Distinct from Derivative Contract: a product is a template; a contract is a specific instance. Mapping to UPI is unverified." ;
-    fim:approvalStatus "Proposed" .
-
-fim:CON-012 a skos:Concept ;
-    skos:definition "A specific derivative with defined terms (e.g. strike, expiry) between parties or as a standardised series." ;
-    skos:inScheme fim:scheme-glossary ;
-    skos:prefLabel "Derivative Contract" ;
-    skos:scopeNote "May or may not be a Security. May or may not be listed." ;
-    fim:approvalStatus "Proposed" .
-
-fim:CON-013 a skos:Concept ;
-    skos:definition "An instrument representing ownership of underlying securities held by a custodian or depositary." ;
-    skos:inScheme fim:scheme-glossary ;
-    skos:prefLabel "Depositary Receipt" ;
-    skos:scopeNote "Distinct instrument from the Underlying Instrument; has its own identity and rights. Relationship to underlying is explicit." ;
     fim:approvalStatus "Proposed" .
 
 fim:CON-016 a skos:Concept ;
@@ -733,17 +698,22 @@ fim:PGX-008 a skos:Concept ;
     skos:prefLabel "Country" ;
     fim:approvalStatus "Proposed" .
 
-fim:CE-005 a owl:Class ;
-    rdfs:label "Fund Interest" ;
-    rdfs:comment "A financial instrument representing an interest in a Fund." ;
-    rdfs:subClassOf fim:CE-001 ;
-    fim:referencesConcept fim:CON-009,
-        fim:PGX-001 .
+fim:CE-004 a owl:Class ;
+    rdfs:label "Debt Instrument" ;
+    rdfs:comment "A security representing a repayment obligation of an issuer." ;
+    rdfs:subClassOf fim:CE-002 ;
+    fim:referencesConcept fim:CON-007 .
 
 fim:CE-007 a owl:Class ;
     rdfs:label "Derivative Product" ;
     rdfs:comment "A standardised definition or template of a derivative type from which contracts are created. It is not itself a financial instrument." ;
     fim:referencesConcept fim:CON-011 .
+
+fim:CE-008 a owl:Class ;
+    rdfs:label "Derivative Contract" ;
+    rdfs:comment "A specific derivative with defined terms, as a bilateral contract or standardised series, with its own instrument identity." ;
+    rdfs:subClassOf fim:CE-006 ;
+    fim:referencesConcept fim:CON-012 .
 
 fim:CE-019 a owl:Class ;
     rdfs:label "Identifier Scheme" ;
@@ -765,11 +735,39 @@ fim:CE-028 a owl:Class ;
     rdfs:comment "A provider or system that supplies source assertions." ;
     fim:referencesConcept fim:PGX-003 .
 
-fim:CON-009 a skos:Concept ;
-    skos:definition "A category of fund interest with common rights, fees or currency denomination." ;
+fim:CON-001 a skos:Concept ;
+    skos:definition "A contract or claim with defined economic rights that can be held, traded or referenced for financial purposes." ;
     skos:inScheme fim:scheme-glossary ;
-    skos:prefLabel "Fund Share Class" ;
-    skos:scopeNote "Distinct from Equity Share Class. Classes of one Fund share a portfolio but differ in rights or cost." ;
+    skos:prefLabel "Financial Instrument" ;
+    skos:scopeNote "Supertype in this vocabulary. Not all instruments are securities. Distinct from Listing and Trading Line." ;
+    fim:approvalStatus "Proposed" .
+
+fim:CON-006 a skos:Concept ;
+    skos:definition "A category of equity of one issuer with a common set of Economic Rights." ;
+    skos:inScheme fim:scheme-glossary ;
+    skos:prefLabel "Share Class" ;
+    skos:scopeNote "Distinct from Fund Share Class and from Listing. Two classes of the same issuer are different instruments." ;
+    fim:approvalStatus "Proposed" .
+
+fim:CON-007 a skos:Concept ;
+    skos:definition "A security representing a repayment obligation of an issuer, with terms such as principal, coupon and maturity." ;
+    skos:inScheme fim:scheme-glossary ;
+    skos:prefLabel "Debt Instrument" ;
+    skos:scopeNote "Subtype of Security. Distinct per Security Issue where terms differ." ;
+    fim:approvalStatus "Proposed" .
+
+fim:CON-012 a skos:Concept ;
+    skos:definition "A specific derivative with defined terms (e.g. strike, expiry) between parties or as a standardised series." ;
+    skos:inScheme fim:scheme-glossary ;
+    skos:prefLabel "Derivative Contract" ;
+    skos:scopeNote "May or may not be a Security. May or may not be listed." ;
+    fim:approvalStatus "Proposed" .
+
+fim:CON-013 a skos:Concept ;
+    skos:definition "An instrument representing ownership of underlying securities held by a custodian or depositary." ;
+    skos:inScheme fim:scheme-glossary ;
+    skos:prefLabel "Depositary Receipt" ;
+    skos:scopeNote "Distinct instrument from the Underlying Instrument; has its own identity and rights. Relationship to underlying is explicit." ;
     fim:approvalStatus "Proposed" .
 
 fim:CON-014 a skos:Concept ;
@@ -800,11 +798,17 @@ fim:CON-038 a skos:Concept ;
     skos:scopeNote "Must be explicit. An identifier may resolve to different targets in different schemes." ;
     fim:approvalStatus "Proposed" .
 
-fim:CE-002 a owl:Class ;
-    rdfs:label "Security" ;
-    rdfs:comment "A financial instrument issued in a form capable of being transferred or traded as a class of fungible units." ;
+fim:CE-003 a owl:Class ;
+    rdfs:label "Equity Instrument" ;
+    rdfs:comment "A security representing an ownership interest in an issuer." ;
+    rdfs:subClassOf fim:CE-002 ;
+    fim:referencesConcept fim:CON-005 .
+
+fim:CE-006 a owl:Class ;
+    rdfs:label "Derivative" ;
+    rdfs:comment "A financial instrument whose value depends on one or more underlying instruments or reference variables." ;
     rdfs:subClassOf fim:CE-001 ;
-    fim:referencesConcept fim:CON-002 .
+    fim:referencesConcept fim:CON-010 .
 
 fim:CE-021 a owl:Class ;
     rdfs:label "Identifier Namespace" ;
@@ -823,6 +827,41 @@ fim:CE-026 a owl:Class ;
     rdfs:label "Corporate Action" ;
     rdfs:comment "An event initiated by an issuer or authority that affects one or more instruments or their holders." ;
     fim:referencesConcept fim:CON-042 .
+
+fim:CON-002 a skos:Concept ;
+    skos:definition "A financial instrument that is issued in a form capable of being transferred or traded as a class of fungible units." ;
+    skos:inScheme fim:scheme-glossary ;
+    skos:prefLabel "Security" ;
+    skos:scopeNote "Subtype of Financial Instrument. Legal and regulatory definitions of \"security\" vary by jurisdiction and are not adopted here (requires external verification)." ;
+    fim:approvalStatus "Proposed" .
+
+fim:CON-005 a skos:Concept ;
+    skos:definition "A security representing an ownership interest in an issuer." ;
+    skos:inScheme fim:scheme-glossary ;
+    skos:prefLabel "Equity Instrument" ;
+    skos:scopeNote "Subtype of Security. Rights are defined per Share Class." ;
+    fim:approvalStatus "Proposed" .
+
+fim:CON-009 a skos:Concept ;
+    skos:definition "A category of fund interest with common rights, fees or currency denomination." ;
+    skos:inScheme fim:scheme-glossary ;
+    skos:prefLabel "Fund Share Class" ;
+    skos:scopeNote "Distinct from Equity Share Class. Classes of one Fund share a portfolio but differ in rights or cost." ;
+    fim:approvalStatus "Proposed" .
+
+fim:CON-010 a skos:Concept ;
+    skos:definition "A financial instrument whose value depends on one or more Underlying Instruments or reference variables." ;
+    skos:inScheme fim:scheme-glossary ;
+    skos:prefLabel "Derivative" ;
+    skos:scopeNote "Umbrella for Derivative Product and Derivative Contract." ;
+    fim:approvalStatus "Proposed" .
+
+fim:CE-005 a owl:Class ;
+    rdfs:label "Fund Interest" ;
+    rdfs:comment "A financial instrument representing an interest in a Fund." ;
+    rdfs:subClassOf fim:CE-001 ;
+    fim:referencesConcept fim:CON-009,
+        fim:PGX-001 .
 
 fim:CE-012 a owl:Class ;
     rdfs:label "Issuer" ;
@@ -849,6 +888,12 @@ fim:CE-030 a owl:Class ;
         fim:CON-029,
         fim:CON-030,
         fim:PGX-008 .
+
+fim:CE-002 a owl:Class ;
+    rdfs:label "Security" ;
+    rdfs:comment "A financial instrument issued in a form capable of being transferred or traded as a class of fungible units." ;
+    rdfs:subClassOf fim:CE-001 ;
+    fim:referencesConcept fim:CON-002 .
 
 fim:CE-029 a owl:Class ;
     rdfs:label "Currency" ;
@@ -905,4 +950,3 @@ fim:CE-001 a owl:Class ;
 
 fim:scheme-glossary a skos:ConceptScheme ;
     skos:prefLabel "Business glossary" .
-

@@ -27,7 +27,15 @@ OUT = ROOT / "docs"
 ASSETS = OUT / "assets"
 sys.path.insert(0, str(ROOT))
 
-from tools.generate_semantics import OUTPUT as SEMANTIC_OUTPUT, build_graph, load_sources, render_graph
+from tools.generate_semantics import (
+    MANIFEST_OUTPUT,
+    OUTPUT as SEMANTIC_OUTPUT,
+    SHAPES_OUTPUT,
+    TRACEABILITY_OUTPUT,
+    VALIDATION_RESULTS_OUTPUT,
+    expand_pattern_attributes,
+    render_outputs,
+)
 from tools.portal.semantic_portal import render_semantic_page
 
 
@@ -527,11 +535,23 @@ def run_validation():
 
 
 def build():
-    expected_semantic = render_graph(build_graph(load_sources()))
-    if not SEMANTIC_OUTPUT.is_file() or SEMANTIC_OUTPUT.read_text(encoding="utf-8") != expected_semantic:
-        raise ValueError("Semantic graph is missing or stale; run python -m tools.generate_semantics")
-    semantic_graph = Graph().parse(data=expected_semantic, format="turtle")
-    semantic_body = render_semantic_page(semantic_graph, table, esc)
+    semantic_outputs = render_outputs()
+    stale_semantic = [
+        path.relative_to(ROOT).as_posix()
+        for path, content in semantic_outputs.items()
+        if not path.is_file() or path.read_text(encoding="utf-8") != content
+    ]
+    if stale_semantic:
+        raise ValueError(
+            "Semantic artefacts are missing or stale: {}; run python -m tools.generate_semantics".format(
+                ", ".join(stale_semantic)
+            )
+        )
+    semantic_graph = Graph().parse(data=semantic_outputs[SEMANTIC_OUTPUT], format="turtle")
+    semantic_graph += Graph().parse(data=semantic_outputs[TRACEABILITY_OUTPUT], format="turtle")
+    semantic_graph += Graph().parse(data=semantic_outputs[SHAPES_OUTPUT], format="turtle")
+    validation_results = json.loads(semantic_outputs[VALIDATION_RESULTS_OUTPUT])
+    semantic_body = render_semantic_page(semantic_graph, validation_results, table, esc)
 
     if OUT.exists():
         for child in OUT.iterdir():
@@ -597,27 +617,7 @@ def build():
     concept_count = len(concept_ids)
 
     explicit_attribute_count = len(logical["attributes"])
-    attribute_patterns = {p["id"]: p for p in logical["attributePatterns"]}
-    pattern_derived_attributes = []
-    for ent in logical["entities"]:
-        entity_number = ent["id"].split("-", 1)[1]
-        for pattern_id in ent.get("patterns", []):
-            pattern = attribute_patterns[pattern_id]
-            for template in pattern["templateAttributes"]:
-                pattern_derived_attributes.append({
-                    "id": "LA-%s-%s" % (entity_number, template["suffix"]),
-                    "entityId": ent["id"],
-                    "name": template["name"],
-                    "definition": template["definition"],
-                    "datatype": template["datatype"],
-                    "optional": template["optional"],
-                    "patternId": pattern_id,
-                    "patternName": pattern["name"],
-                    "patternDefinition": pattern["definition"],
-                    "conceptualRefs": pattern.get("conceptualRefs", []),
-                    "glossaryRefs": ent.get("glossaryRefs", []),
-                    "principleRefs": ent.get("principleRefs", []),
-                })
+    pattern_derived_attributes = expand_pattern_attributes(logical)
     pattern_derived_attribute_count = len(pattern_derived_attributes)
     total_logical_attribute_count = explicit_attribute_count + pattern_derived_attribute_count
 
@@ -665,7 +665,9 @@ def build():
 <section class="hero">
   <p class="eyebrow">Jasper Insight Architecture Portfolio</p>
   <h1>Enterprise Financial Instrument Master</h1>
-  <p class="subtitle">An enterprise architecture for financial instrument identity, reference data mastering and temporal resolution.</p>
+  <p class="subtitle">Flagship semantic engineering reference implementation.</p>
+  <p>Demonstrates the convergence of traditional enterprise conceptual and logical information modelling with W3C Semantic Web standards. Authoritative business concepts and information models are transformed into machine-readable RDF, OWL, RDFS and SKOS artefacts using a governed model-as-code approach, supporting SPARQL queries, semantic interoperability and knowledge graph development.</p>
+  <p>An enterprise architecture for financial instrument identity, reference data mastering and temporal resolution.</p>
   <div class="theme-tags"><span>Model as Code</span><span>Executable Architecture</span><span>Proposed · Synthetic</span></div>
 </section>
 <section class="metric-grid" aria-label="Architecture dashboard summary">%s</section>
@@ -765,12 +767,21 @@ def build():
     # Conceptual model catalogue and SVG.
     ent_rows = []
     for ent in conceptual["entities"]:
+        logical_refs = [
+            item["id"] for item in logical["entities"]
+            if ent["id"] in item.get("conceptualRefs", [])
+        ]
+        logical_refs.extend(
+            item["id"] for item in logical["attributes"] + pattern_derived_attributes
+            if ent["id"] in item.get("conceptualRefs", [])
+        )
         ent_rows.append((
             '<span id="%s" class="anchor-target"></span><strong>%s</strong><br><a class="id-link" href="semantic/#%s">%s ontology class</a>' %
             (esc(ent["id"]), esc(ent["name"]), esc(ent["id"]), esc(ent["id"])),
             esc(ent["definition"]),
             code_refs(ent.get("glossaryRefs", [])),
             code_refs(ent.get("principleRefs", [])),
+            code_refs(logical_refs) or '<span class="muted">No explicit logical reference</span>',
         ))
     focused_ids = {"CE-001", "CE-002", "CE-003", "CE-009", "CE-012", "CE-013", "CE-015", "CE-016", "CE-017", "CE-018", "CE-020"}
     focused_nodes = [e for e in conceptual["entities"] if e["id"] in focused_ids]
@@ -791,7 +802,10 @@ def build():
         '<h2 id="focused-view">Focused identity and market representation view</h2>' + conceptual_svg +
         '<h2>Canonical conceptual diagrams</h2>' +
         model_mermaid_diagrams(read_text("models/conceptual/conceptual-model.md"), conceptual["entities"]) +
-        '<h2>Entities</h2>' + table(["ID and name", "Definition", "Glossary references", "Principle references"], ent_rows) +
+        '<h2>Entities</h2>' + table(
+            ["ID and name", "Definition", "Glossary references", "Principle references", "Logical entity / attribute references"],
+            ent_rows,
+        ) +
         '<h2>Relationships</h2>' + table(["ID", "Name", "Inverse", "From", "To", "Forward / inverse cardinality"], rel_rows)
     )
     write_page("conceptual-model.html", "Conceptual data model", "Home / Conceptual model", conceptual_body, active="Conceptual model")
@@ -799,7 +813,14 @@ def build():
     write_page("semantic/index.html", "Ontology & Semantic Engineering",
                "Home / Ontology & Semantic Engineering", semantic_body,
                depth=1, active="Ontology & Semantic Engineering")
-    shutil.copy2(SEMANTIC_OUTPUT, OUT / "semantic" / "ontology.ttl")
+    for generated in (
+        SEMANTIC_OUTPUT,
+        TRACEABILITY_OUTPUT,
+        SHAPES_OUTPUT,
+        VALIDATION_RESULTS_OUTPUT,
+        MANIFEST_OUTPUT,
+    ):
+        shutil.copy2(generated, OUT / "semantic" / generated.name)
 
     # Logical model catalogue and subject-area SVG.
     logical_rows = []
@@ -815,12 +836,15 @@ def build():
         attr_count = len(attrs)
         derived_attr_count = len(derived_attrs)
         attr_links = " ".join(
-            '<span id="%s" class="anchor-target"></span><a class="id-link" href="#%s">%s · %s</a>' %
-            (esc(a["id"]), esc(a["id"]), esc(a["id"]), esc(a["name"]))
+            '<span id="%s" class="anchor-target"></span><a class="id-link" href="#%s">%s · %s</a> '
+            '<a class="id-link" href="semantic/#%s">Semantic</a>' %
+            (esc(a["id"]), esc(a["id"]), esc(a["id"]), esc(a["name"]), esc(a["id"]))
             for a in attrs
         )
         logical_rows.append((
-            '<span id="%s" class="anchor-target"></span><strong>%s</strong>' % (esc(ent["id"]), esc(ent["name"])),
+            '<span id="%s" class="anchor-target"></span><strong>%s</strong><br>'
+            '<a class="id-link" href="semantic/#%s">Semantic resource</a>' %
+            (esc(ent["id"]), esc(ent["name"]), esc(ent["id"])),
             esc(ent["definition"]),
             "Explicit %d<br>Pattern-derived %d<br>Total %d" % (attr_count, derived_attr_count, attr_count + derived_attr_count),
             attr_links,
@@ -843,7 +867,9 @@ def build():
     derived_rows = []
     for attr in pattern_derived_attributes:
         derived_rows.append((
-            '<span id="%s" class="anchor-target"></span><strong>%s</strong>' % (esc(attr["id"]), esc(attr["id"])),
+            '<span id="%s" class="anchor-target"></span><strong>%s</strong><br>'
+            '<a class="id-link" href="semantic/#%s">Semantic resource</a>' %
+            (esc(attr["id"]), esc(attr["id"]), esc(attr["id"])),
             esc(attr["entityId"]),
             esc(attr["name"]),
             esc(attr["definition"]),

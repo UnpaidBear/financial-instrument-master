@@ -52,24 +52,36 @@ not demonstrated by this pilot.
 
 ## Semantic generation and publication
 
-- Generate RDFLib Turtle from authoritative glossary and conceptual sources:
-  SKOS concepts, OWL classes and object properties, and RDFS subclass links.
-  Keep concepts distinct from classes and instances. Generate explicit
-  traceability links only from source references; preserve approval status.
+- Generate RDFLib Turtle from authoritative glossary, conceptual and logical
+  sources: SKOS concepts, OWL conceptual classes and relationship properties,
+  RDFS subclass links, and traceability resources for logical entities and
+  attributes. Keep concepts distinct from classes and instances. Generate
+  cross-layer links only from explicit source references; preserve source IDs
+  and approval status.
 - Derive stable semantic URIs from existing identifiers. Publish the generated
   Turtle and a dereferenceable namespace with catalogue anchors, linking both
   ways to the existing portal. Treat endpoint references as annotations unless
   stronger axioms are explicitly approved.
-- Execute demonstration SPARQL against the generated graph during the portal
-  build and display actual results. Validate syntax, identifier uniqueness,
-  references, deterministic generation, URI anchors and portal links in CI.
-  Do not manually maintain the RDF or infer unsupported constraints.
+- Generate SHACL cardinality and target-class shapes only from explicit,
+  supported relationship bounds. Validate synthetic instances with pySHACL;
+  report every unsupported conceptual constraint and do not infer business
+  rules, uniqueness or closed-world facts from incomplete data.
+- Execute demonstration SPARQL against the assembled generated graph during
+  the portal build and display actual results. Publish downloadable ontology,
+  traceability, shapes and validation results. Validate references,
+  deterministic generation, source equivalence, URI anchors and bidirectional
+  links in CI. Map logical datatypes to XSD only after approving a
+  representation profile; create physical mappings only from authoritative
+  physical sources. Do not claim external ontology alignment unless it has
+  been implemented and validated.
 
 The Financial Instrument Master reference uses
 [generate_semantics.py](tools/generate_semantics.py),
 [semantic_portal.py](tools/portal/semantic_portal.py) and the existing portal
-build and validation workflow. Graph databases, live SPARQL services, SHACL and
-instance data are not required by this pattern.
+build and validation workflow. Its current SHACL demonstrator is limited to
+explicit conceptual cardinalities and synthetic data; unsupported rules are
+listed in the validation report. SPARQL is executed at build time. Graph
+databases and live SPARQL services are not part of this pattern.
 
 ## Validation and equivalence
 

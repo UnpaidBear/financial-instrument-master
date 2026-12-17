@@ -1,8 +1,10 @@
 # Semantic engineering design
 
-Status: proposed for review. No semantic artefacts are implemented or published
-by this design. Preserve the outstanding migration-standard amendment for the
-next approved commit.
+Status: implemented as a synthetic, static-portal demonstrator. Generated
+artefacts and validation results are checked in CI and published with the
+existing portal. The business models remain proposed; external ontology
+alignment, physical data-product mappings and a live SPARQL service are not
+implemented.
 
 ## Scope and principles
 
@@ -22,27 +24,28 @@ equivalent to conceptual classes or foreign-key identifiers as object links.
 
 ## URI and version policy
 
-Proposed base: `https://unpaidbear.github.io/financial-instrument-master/semantic/`.
+Namespace: `https://unpaidbear.github.io/financial-instrument-master/semantic/`.
 Use fragment identifiers derived verbatim from existing stable IDs, for example
 `.../semantic/#CON-001`, `#CE-001`, `#CR-001`, `#LE-013` and `#LA-013-01`.
 Generate a landing page at the base with corresponding anchors so these HTTP
-URIs are dereferenceable and link back to existing portal definitions. This is
-a proposed namespace commitment, not an already deployed URI service. Never
-reassign identifiers; publish version and source revision in a generated
+URIs are dereferenceable and link back to existing portal definitions. The
+static portal provides dereferenceable pages; no runtime resolver is provided.
+Never reassign identifiers; publish version and source revision in a generated
 manifest. Stable term URIs survive model revisions; immutable release snapshots
 are separately versioned and do not replace them.
 
-Use the same namespace for generated helper IDs with reserved prefixes such as
-`shape-`, `property-shape-` and `path-`; they cannot collide with source IDs.
+Use stable namespace IDs with reserved prefixes such as `shape-` and
+`property-shape-`; they cannot collide with source IDs. SHACL inverse paths use
+deterministically named blank nodes because SHACL path expressions are anonymous.
 Do not derive business instance URIs from class or concept IDs.
 
 ## Mapping specification
 
-`fim:` below denotes the proposed base. Custom traceability predicates are
+`fim:` below denotes the published namespace. Custom traceability predicates are
 generated vocabulary terms documenting source references, not semantic
 equivalence or asserted business facts.
 
-| Authoritative source | Proposed generated representation | Guardrails |
+| Authoritative source | Generated representation (demonstrator subset) | Guardrails |
 |---|---|---|
 | `CON-nnn`, `PGX-nnn` YAML | `skos:Concept`, `skos:prefLabel`, `skos:definition`, `skos:inScheme`; generated glossary `skos:ConceptScheme` | Preserve ID, status and distinctions as annotations; distinguish proposed extensions and do not infer `skos:broader`. |
 | `CE-nnn` YAML | `owl:Class`, `rdfs:label`, definition and status annotations | Preserve assumptions; `isAbstract` is metadata, not an OWL prohibition on direct instances. |
@@ -78,20 +81,20 @@ glossary/concepts/*.yaml, glossary/extensions/*.yaml
 models/conceptual/{model.yaml,entities,relationships,generalisations,constraints,traceability}/*
 models/logical/logical-model.json
     -> existing compiler and validated model inputs
-    -> proposed tools/semantic/ generator and validator
-    -> semantic/generated/{ontology.ttl,glossary.ttl,shapes.ttl,traceability.ttl,manifest.json}
+    -> tools/generate_semantics.py and pySHACL synthetic validation
+    -> semantic/generated/{ontology.ttl,traceability.ttl,shapes.ttl,validation-results.json,manifest.json}
     -> existing portal build -> docs/semantic/ and existing entity/glossary links
 ```
 
 The semantic files, manifest and landing page are generated outputs; keep no
 hand-edited copies. Generate from a consistent source snapshot, using stable
-ordering, deterministic helper IDs and pinned tooling. A single graph may be
-assembled from the four Turtle files; no runtime SPARQL service is required.
-Use a standards-compliant RDF library and SHACL engine as explicit future
-dependencies, reusing existing Python compilation, validation, CI and portal
-mechanisms. The portal should add links/downloads and retain existing
-keyboard-accessible diagram, `CE`/`CON`/`LA` anchors and publication paths;
-semantic URIs should resolve to generated anchors with links back to them.
+ordering, deterministic helper IDs and pinned tooling. The manifest identifies
+the source snapshot with a SHA-256 digest and records model versions. A single
+graph is assembled for build-time SPARQL; no runtime SPARQL service is required.
+The portal links to downloadable ontology, traceability, shape and validation
+outputs and retains existing `CE`/`CON`/`LE`/`LA` anchors and navigation.
+SHACL currently covers only explicit relationship cardinality bounds and target
+classes. Other conceptual constraints remain reported as unsupported metadata.
 
 Keep generated ontology and shapes separate from instance datasets. SHACL
 checks run against explicitly selected, synthetic instance fixtures plus the
@@ -152,12 +155,14 @@ explicitly selects an entailment regime.
 
 ## Estimate and decisions
 
-Indicative effort: **10–16 developer days**, including mapping/profile approval,
-generator and tests (4–6), SHACL fixtures and semantic review (3–5), portal,
-CI and end-to-end verification (3–5). This assumes the existing logical source
-and synthetic data are usable; it excludes a SPARQL service, new physical-model
-sources and external ontology reconciliation.
+The timeboxed demonstrator implements a bounded subset: explicit relationship
+cardinalities, synthetic pySHACL cases, logical entity/attribute traceability
+and build-time SPARQL. The broader mapping/profile approval and semantic review
+described above remain future work; no physical-model sources or external
+ontology reconciliation are assumed.
 
-Before implementation approve the permanent URI base, logical datatype profile,
-SHACL data scope and exact constraint mappings. If existing source information
-cannot support a lossless mapping, retain it as metadata and flag it for review.
+The namespace base and relationship-cardinality mappings are established for
+this static demonstrator. Broader semantic migrations require explicit approval
+of a logical datatype profile, SHACL data scope and exact constraint mappings.
+If source information cannot support a lossless mapping, retain it as metadata
+and flag it for review.

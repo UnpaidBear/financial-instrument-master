@@ -231,42 +231,99 @@ def validate():
                 errors.append("conceptual-model.html: incorrect Mermaid entity links")
 
     semantic_index = indices.get("semantic/index.html")
-    semantic_path = OUT / "semantic" / "ontology.ttl"
-    original_semantic_path = ROOT / "semantic" / "generated" / "ontology.ttl"
-    if not semantic_path.is_file():
-        errors.append("missing published semantic ontology")
-    elif semantic_index and conceptual_index and glossary_index:
-        if not original_semantic_path.is_file() or semantic_path.read_bytes() != original_semantic_path.read_bytes():
-            errors.append("published semantic ontology differs from generated ontology")
-        graph = Graph().parse(semantic_path, format="turtle")
-        fim = Namespace("https://unpaidbear.github.io/financial-instrument-master/semantic/#")
-        for term in set(graph.subjects()):
-            identifier = str(term)[len(str(fim)):] if str(term).startswith(str(fim)) else None
-            if identifier and identifier not in semantic_index.ids:
-                errors.append("semantic/index.html: missing semantic URI anchor " + identifier)
-        for term in graph.subjects(RDF.type, OWL.Class):
-            identifier = str(term)[len(str(fim)):]
-            links = semantic_index.semantic_refs.get(identifier, [])
-            if "../conceptual-model.html#" + identifier not in links:
-                errors.append(identifier + ": missing semantic-to-conceptual link")
-            if "semantic/#" + identifier not in conceptual_index.entity_refs.get(identifier, []):
-                errors.append(identifier + ": missing conceptual-to-semantic link")
-            for concept in graph.objects(term, fim.referencesConcept):
-                concept_id = str(concept)[len(str(fim)):]
-                if "#" + concept_id not in links:
-                    errors.append(identifier + ": missing semantic concept link " + concept_id)
-                if "#" + identifier not in semantic_index.semantic_refs.get(concept_id, []):
-                    errors.append(concept_id + ": missing semantic class link " + identifier)
-        for term in graph.subjects(RDF.type, SKOS.Concept):
-            identifier = str(term)[len(str(fim)):]
-            if "../glossary.html#" + identifier not in semantic_index.semantic_refs.get(identifier, []):
-                errors.append(identifier + ": missing semantic-to-glossary link")
-            if "semantic/#" + identifier not in glossary_index.glossary_refs.get(identifier, []):
-                errors.append(identifier + ": missing glossary-to-semantic link")
-        for term in graph.subjects(RDF.type, OWL.ObjectProperty):
-            identifier = str(term)[len(str(fim)):]
-            if "../conceptual-model.html#" + identifier not in semantic_index.semantic_refs.get(identifier, []):
-                errors.append(identifier + ": missing semantic-to-relationship link")
+    logical_index = indices.get("logical-model.html")
+    semantic_files = {
+        "ontology.ttl": ROOT / "semantic" / "generated" / "ontology.ttl",
+        "traceability.ttl": ROOT / "semantic" / "generated" / "traceability.ttl",
+        "shapes.ttl": ROOT / "semantic" / "generated" / "shapes.ttl",
+        "validation-results.json": ROOT / "semantic" / "generated" / "validation-results.json",
+        "manifest.json": ROOT / "semantic" / "generated" / "manifest.json",
+    }
+    semantic_paths = {name: OUT / "semantic" / name for name in semantic_files}
+    for name, path in semantic_paths.items():
+        if not path.is_file():
+            errors.append("missing published semantic artefact " + name)
+        elif not semantic_files[name].is_file() or path.read_bytes() != semantic_files[name].read_bytes():
+            errors.append("published semantic artefact differs from generated " + name)
+
+    if semantic_index and conceptual_index and glossary_index and logical_index:
+        ontology_path = semantic_paths["ontology.ttl"]
+        traceability_path = semantic_paths["traceability.ttl"]
+        shapes_path = semantic_paths["shapes.ttl"]
+        if ontology_path.is_file() and traceability_path.is_file() and shapes_path.is_file():
+            graph = Graph().parse(ontology_path, format="turtle")
+            graph += Graph().parse(traceability_path, format="turtle")
+            shapes = Graph().parse(shapes_path, format="turtle")
+            graph += shapes
+            fim = Namespace("https://unpaidbear.github.io/financial-instrument-master/semantic/#")
+            sh = Namespace("http://www.w3.org/ns/shacl#")
+            source_id_pattern = re.compile(
+                r"^(?:CON|PGX|CE|CR|CG|CC|LE|LA)-\d{3}(?:-[A-Z0-9]+)?$"
+            )
+            for term in set(graph.subjects()):
+                if str(term).startswith(str(fim)):
+                    identifier = str(term)[len(str(fim)):]
+                    if source_id_pattern.fullmatch(identifier) and identifier not in semantic_index.ids:
+                        errors.append("semantic/index.html: missing semantic URI anchor " + identifier)
+            for term in graph.subjects(RDF.type, OWL.Class):
+                identifier = str(term)[len(str(fim)):]
+                links = semantic_index.semantic_refs.get(identifier, [])
+                if "../conceptual-model.html#" + identifier not in links:
+                    errors.append(identifier + ": missing semantic-to-conceptual link")
+                if "semantic/#" + identifier not in conceptual_index.entity_refs.get(identifier, []):
+                    errors.append(identifier + ": missing conceptual-to-semantic link")
+                for concept in graph.objects(term, fim.referencesConcept):
+                    concept_id = str(concept)[len(str(fim)):]
+                    if "#" + concept_id not in links:
+                        errors.append(identifier + ": missing semantic concept link " + concept_id)
+                    if "#" + identifier not in semantic_index.semantic_refs.get(concept_id, []):
+                        errors.append(concept_id + ": missing semantic class link " + identifier)
+            for term in graph.subjects(RDF.type, SKOS.Concept):
+                identifier = str(term)[len(str(fim)):]
+                if "../glossary.html#" + identifier not in semantic_index.semantic_refs.get(identifier, []):
+                    errors.append(identifier + ": missing semantic-to-glossary link")
+                if "semantic/#" + identifier not in glossary_index.glossary_refs.get(identifier, []):
+                    errors.append(identifier + ": missing glossary-to-semantic link")
+            for term in graph.subjects(RDF.type, OWL.ObjectProperty):
+                identifier = str(term)[len(str(fim)):]
+                if "../conceptual-model.html#" + identifier not in semantic_index.semantic_refs.get(identifier, []):
+                    errors.append(identifier + ": missing semantic-to-relationship link")
+
+            logical_entities = list(graph.subjects(RDF.type, fim.LogicalEntity))
+            for term in logical_entities:
+                identifier = str(term)[len(str(fim)):]
+                if "../logical-model.html#" + identifier not in semantic_index.semantic_refs.get(identifier, []):
+                    errors.append(identifier + ": missing semantic-to-logical link")
+                if identifier not in logical_index.ids or "semantic/#" + identifier not in logical_index.links:
+                    errors.append(identifier + ": missing logical-to-semantic link")
+            logical_attributes = list(graph.subjects(RDF.type, OWL.DatatypeProperty))
+            for term in logical_attributes:
+                identifier = str(term)[len(str(fim)):]
+                if "../logical-model.html#" + identifier not in semantic_index.semantic_refs.get(identifier, []):
+                    errors.append(identifier + ": missing semantic-to-logical attribute link")
+                if identifier not in logical_index.ids or "semantic/#" + identifier not in logical_index.links:
+                    errors.append(identifier + ": missing logical-to-semantic attribute link")
+                if graph.value(term, fim.attributeOf) is None:
+                    errors.append(identifier + ": missing logical attribute owner")
+
+            expected_shapes = 2 * len(load_json(ROOT / "models/conceptual/conceptual-model.json")["relationships"])
+            if len(list(shapes.subjects(RDF.type, sh.NodeShape))) != expected_shapes:
+                errors.append("SHACL node-shape count does not match explicit relationship cardinalities")
+            validation_path = semantic_paths["validation-results.json"]
+            if validation_path.is_file():
+                validation = load_json(validation_path)
+                expected_cases = {
+                    "valid mandatory relationship": True,
+                    "missing mandatory relationship": False,
+                    "excess cardinality": False,
+                    "excess inverse cardinality": False,
+                    "incorrect target class": False,
+                }
+                actual_cases = {case["name"]: case["conforms"] for case in validation["cases"]}
+                if actual_cases != expected_cases:
+                    errors.append("semantic validation cases do not match expected SHACL results")
+                if not validation["unsupportedConstraints"]:
+                    errors.append("semantic validation report omits unsupported constraints")
 
     for rel, parser in indices.items():
         page = OUT / rel

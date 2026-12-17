@@ -1,0 +1,29 @@
+{
+  "generatedFiles": [
+    "ontology.ttl",
+    "traceability.ttl",
+    "shapes.ttl",
+    "validation-results.json",
+    "manifest.json"
+  ],
+  "generator": "tools.generate_semantics",
+  "metrics": {
+    "conceptualEntities": 31,
+    "conceptualRelationships": 51,
+    "explicitLogicalAttributes": 214,
+    "glossaryConcepts": 65,
+    "logicalAttributes": 418,
+    "logicalEntities": 42,
+    "nodeShapes": 102,
+    "patternExpandedAttributes": 204,
+    "physicalDataProductMappings": 0,
+    "propertyShapes": 102,
+    "unsupportedConstraints": 10
+  },
+  "namespace": "https://unpaidbear.github.io/financial-instrument-master/semantic/#",
+  "sourceRevision": "sha256:6e7a0961f3b9e598639bbab715c59a3aa8f6f66c25fe5f011eb75de358ebca8e",
+  "sourceVersions": {
+    "conceptual": "0.1.0",
+    "logical": "0.1.0"
+  }
+}

@@ -47,10 +47,16 @@ class ModelNavigationTests(unittest.TestCase):
             glossary = glossary.replace('href="conceptual-model.html#CE-001"',
                                         'href="conceptual-model.html#CE-999"', 1)
             glossary_path.write_text(glossary, encoding="utf-8")
+            logical_path = copied / "logical-model.html"
+            logical = logical_path.read_text(encoding="utf-8")
+            logical = logical.replace('href="semantic/#LE-001"',
+                                      'href="semantic/#LE-999"', 1)
+            logical_path.write_text(logical, encoding="utf-8")
             with mock.patch.object(validate_portal, "OUT", copied):
                 errors = validate_portal.validate()["errors"]
             self.assertTrue(any("CE-001: missing glossary link to CON-001" in e for e in errors))
             self.assertTrue(any("CON-001: missing reverse link to CE-001" in e for e in errors))
+            self.assertTrue(any("LE-001: missing logical-to-semantic link" in e for e in errors))
             self.assertTrue(any("incorrect Mermaid entity links" in e for e in errors))
             self.assertTrue(any("missing deep-link target" in e for e in errors))
 

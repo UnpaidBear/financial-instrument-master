@@ -1,0 +1,367 @@
+{
+  "cases": [
+    {
+      "conforms": true,
+      "expectedConforms": true,
+      "name": "valid mandatory relationship",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "conforms": false,
+      "expectedConforms": false,
+      "name": "missing mandatory relationship",
+      "violationCount": 1,
+      "violations": [
+        {
+          "constraintComponent": "MinCountConstraintComponent",
+          "focusNode": "urn:financial-instrument-master:synthetic:issuer",
+          "path": "https://unpaidbear.github.io/financial-instrument-master/semantic/#CR-002",
+          "sourceShape": "https://unpaidbear.github.io/financial-instrument-master/semantic/#property-shape-CR-002-forward",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "conforms": false,
+      "expectedConforms": false,
+      "name": "excess cardinality",
+      "violationCount": 1,
+      "violations": [
+        {
+          "constraintComponent": "MaxCountConstraintComponent",
+          "focusNode": "urn:financial-instrument-master:synthetic:issuer",
+          "path": "https://unpaidbear.github.io/financial-instrument-master/semantic/#CR-002",
+          "sourceShape": "https://unpaidbear.github.io/financial-instrument-master/semantic/#property-shape-CR-002-forward",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "conforms": false,
+      "expectedConforms": false,
+      "name": "excess inverse cardinality",
+      "violationCount": 1,
+      "violations": [
+        {
+          "constraintComponent": "MaxCountConstraintComponent",
+          "focusNode": "urn:financial-instrument-master:synthetic:shared-party",
+          "path": "path-CR-002-inverse",
+          "sourceShape": "https://unpaidbear.github.io/financial-instrument-master/semantic/#property-shape-CR-002-inverse",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "conforms": false,
+      "expectedConforms": false,
+      "name": "incorrect target class",
+      "violationCount": 1,
+      "violations": [
+        {
+          "constraintComponent": "ClassConstraintComponent",
+          "focusNode": "urn:financial-instrument-master:synthetic:issuer",
+          "path": "https://unpaidbear.github.io/financial-instrument-master/semantic/#CR-002",
+          "sourceShape": "https://unpaidbear.github.io/financial-instrument-master/semantic/#property-shape-CR-002-forward",
+          "value": "urn:financial-instrument-master:synthetic:party-1"
+        }
+      ]
+    }
+  ],
+  "constraintCoverage": [
+    {
+      "appliesTo": [
+        "CE-001",
+        "CR-001",
+        "CR-009",
+        "CR-012"
+      ],
+      "id": "CC-001",
+      "reason": "Optional issuer, listing and trading-line relationships are represented by their explicit cardinality bounds.",
+      "statement": "A Financial Instrument need not have an Issuer, Listing or Trading Line, and need not be a Security.",
+      "status": "implemented",
+      "type": "OPTIONALITY"
+    },
+    {
+      "appliesTo": [
+        "CE-018",
+        "CR-015"
+      ],
+      "id": "CC-002",
+      "reason": "The optional listing relationship is represented by its explicit cardinality bounds.",
+      "statement": "A Trading Line need not be under a Listing.",
+      "status": "implemented",
+      "type": "OPTIONALITY"
+    },
+    {
+      "appliesTo": [
+        "CE-020",
+        "CR-028",
+        "CR-029",
+        "CR-030",
+        "CR-031",
+        "CR-032",
+        "CR-033",
+        "CR-034",
+        "CR-035"
+      ],
+      "id": "CC-003",
+      "reason": "Exactly-one-of across multiple relationship paths is not generated; its closed-world scope is not approved.",
+      "statement": "An Identifier Assignment targets exactly one of instrument, listing, trading line, party, venue, segment, derivative product or fund.",
+      "status": "unsupported",
+      "type": "EXACTLY_ONE_OF"
+    },
+    {
+      "appliesTo": [
+        "CE-027",
+        "CR-044",
+        "CR-045",
+        "CR-046",
+        "CR-047",
+        "CR-048"
+      ],
+      "id": "CC-004",
+      "reason": "At-most-one-of across multiple subject paths is not generated; its closed-world scope is not approved.",
+      "statement": "A Source Assertion has at most one resolved subject; none when the subject is unresolved.",
+      "status": "unsupported",
+      "type": "AT_MOST_ONE_OF"
+    },
+    {
+      "appliesTo": [
+        "CE-023",
+        "CR-036",
+        "CR-037"
+      ],
+      "id": "CC-005",
+      "reason": "Distinct relationship endpoints are not expressible by the supported cardinality and class mapping.",
+      "statement": "An Instrument Relationship has distinct source and target instruments.",
+      "status": "unsupported",
+      "type": "RULE"
+    },
+    {
+      "appliesTo": [
+        "CE-011",
+        "CE-006",
+        "CE-023"
+      ],
+      "id": "CC-006",
+      "reason": "The modelling prohibition on direct underlying attributes is not generated as a validation rule.",
+      "statement": "Depositary Receipt and Derivative underlying links are expressed through Instrument Relationship with an underlying role, not by attribute.",
+      "status": "unsupported",
+      "type": "RULE"
+    },
+    {
+      "appliesTo": [
+        "CE-020",
+        "CE-021",
+        "CE-031"
+      ],
+      "id": "CC-007",
+      "reason": "No uniqueness shape is generated; the source explicitly states that uniqueness must not be assumed.",
+      "statement": "Uniqueness of identifier values or identification patterns is never assumed; it is a per-namespace or per-pattern declared status.",
+      "status": "unsupported",
+      "type": "NO_UNIQUENESS_ASSUMED"
+    },
+    {
+      "appliesTo": [
+        "CE-014",
+        "CE-005",
+        "CE-010"
+      ],
+      "id": "CC-008",
+      "reason": "Identity separation is retained as source metadata and is not translated into an instance constraint.",
+      "statement": "Fund identity is distinct from Fund Interest and Fund Share Class identity.",
+      "status": "unsupported",
+      "type": "IDENTITY_SEPARATION"
+    },
+    {
+      "appliesTo": [
+        "CE-007",
+        "CE-008"
+      ],
+      "id": "CC-009",
+      "reason": "Identity separation is retained as source metadata and is not translated into an instance constraint.",
+      "statement": "Derivative Product identity is distinct from Derivative Contract identity.",
+      "status": "unsupported",
+      "type": "IDENTITY_SEPARATION"
+    },
+    {
+      "appliesTo": [
+        "CE-015",
+        "CE-016",
+        "CE-020",
+        "CR-032",
+        "CR-033"
+      ],
+      "id": "CC-010",
+      "reason": "Namespace and identifier-target distinctions are not mapped to SHACL rules in this demonstrator.",
+      "statement": "Operating MIC and segment MIC are identifier assignments in separate namespaces targeting venues and segments respectively; no one-to-one mapping between MIC and exchange is assumed.",
+      "status": "unsupported",
+      "type": "IDENTITY_SEPARATION"
+    },
+    {
+      "appliesTo": [
+        "CE-001",
+        "CE-017",
+        "CE-018"
+      ],
+      "id": "CC-011",
+      "reason": "Identity separation is retained as source metadata and is not translated into an instance constraint.",
+      "statement": "Instrument, Listing and Trading Line each have their own identity; none is derived from another.",
+      "status": "unsupported",
+      "type": "IDENTITY_SEPARATION"
+    },
+    {
+      "appliesTo": [
+        "CR-024",
+        "PGX-009"
+      ],
+      "id": "CC-012",
+      "reason": "Country-of-risk assessment and provenance semantics are not generated as SHACL rules.",
+      "statement": "Country of risk is an assessment with methodology and provenance, not an intrinsic instrument attribute.",
+      "status": "unsupported",
+      "type": "RULE"
+    }
+  ],
+  "engine": "pySHACL",
+  "externalOntologyAlignment": {
+    "reason": "No external ontology mappings are asserted.",
+    "status": "not implemented or validated"
+  },
+  "physicalDataProductMappings": {
+    "count": 0,
+    "reason": "No authoritative physical data-product source exists in this repository."
+  },
+  "scope": "Synthetic instance graphs validated against generated conceptual classes and shapes. Counts apply only to explicit values in each fixture; absence in incomplete production data is not treated as a business breach.",
+  "unsupportedConstraints": [
+    {
+      "appliesTo": [
+        "CE-020",
+        "CR-028",
+        "CR-029",
+        "CR-030",
+        "CR-031",
+        "CR-032",
+        "CR-033",
+        "CR-034",
+        "CR-035"
+      ],
+      "id": "CC-003",
+      "reason": "Exactly-one-of across multiple relationship paths is not generated; its closed-world scope is not approved.",
+      "statement": "An Identifier Assignment targets exactly one of instrument, listing, trading line, party, venue, segment, derivative product or fund.",
+      "status": "unsupported",
+      "type": "EXACTLY_ONE_OF"
+    },
+    {
+      "appliesTo": [
+        "CE-027",
+        "CR-044",
+        "CR-045",
+        "CR-046",
+        "CR-047",
+        "CR-048"
+      ],
+      "id": "CC-004",
+      "reason": "At-most-one-of across multiple subject paths is not generated; its closed-world scope is not approved.",
+      "statement": "A Source Assertion has at most one resolved subject; none when the subject is unresolved.",
+      "status": "unsupported",
+      "type": "AT_MOST_ONE_OF"
+    },
+    {
+      "appliesTo": [
+        "CE-023",
+        "CR-036",
+        "CR-037"
+      ],
+      "id": "CC-005",
+      "reason": "Distinct relationship endpoints are not expressible by the supported cardinality and class mapping.",
+      "statement": "An Instrument Relationship has distinct source and target instruments.",
+      "status": "unsupported",
+      "type": "RULE"
+    },
+    {
+      "appliesTo": [
+        "CE-011",
+        "CE-006",
+        "CE-023"
+      ],
+      "id": "CC-006",
+      "reason": "The modelling prohibition on direct underlying attributes is not generated as a validation rule.",
+      "statement": "Depositary Receipt and Derivative underlying links are expressed through Instrument Relationship with an underlying role, not by attribute.",
+      "status": "unsupported",
+      "type": "RULE"
+    },
+    {
+      "appliesTo": [
+        "CE-020",
+        "CE-021",
+        "CE-031"
+      ],
+      "id": "CC-007",
+      "reason": "No uniqueness shape is generated; the source explicitly states that uniqueness must not be assumed.",
+      "statement": "Uniqueness of identifier values or identification patterns is never assumed; it is a per-namespace or per-pattern declared status.",
+      "status": "unsupported",
+      "type": "NO_UNIQUENESS_ASSUMED"
+    },
+    {
+      "appliesTo": [
+        "CE-014",
+        "CE-005",
+        "CE-010"
+      ],
+      "id": "CC-008",
+      "reason": "Identity separation is retained as source metadata and is not translated into an instance constraint.",
+      "statement": "Fund identity is distinct from Fund Interest and Fund Share Class identity.",
+      "status": "unsupported",
+      "type": "IDENTITY_SEPARATION"
+    },
+    {
+      "appliesTo": [
+        "CE-007",
+        "CE-008"
+      ],
+      "id": "CC-009",
+      "reason": "Identity separation is retained as source metadata and is not translated into an instance constraint.",
+      "statement": "Derivative Product identity is distinct from Derivative Contract identity.",
+      "status": "unsupported",
+      "type": "IDENTITY_SEPARATION"
+    },
+    {
+      "appliesTo": [
+        "CE-015",
+        "CE-016",
+        "CE-020",
+        "CR-032",
+        "CR-033"
+      ],
+      "id": "CC-010",
+      "reason": "Namespace and identifier-target distinctions are not mapped to SHACL rules in this demonstrator.",
+      "statement": "Operating MIC and segment MIC are identifier assignments in separate namespaces targeting venues and segments respectively; no one-to-one mapping between MIC and exchange is assumed.",
+      "status": "unsupported",
+      "type": "IDENTITY_SEPARATION"
+    },
+    {
+      "appliesTo": [
+        "CE-001",
+        "CE-017",
+        "CE-018"
+      ],
+      "id": "CC-011",
+      "reason": "Identity separation is retained as source metadata and is not translated into an instance constraint.",
+      "statement": "Instrument, Listing and Trading Line each have their own identity; none is derived from another.",
+      "status": "unsupported",
+      "type": "IDENTITY_SEPARATION"
+    },
+    {
+      "appliesTo": [
+        "CR-024",
+        "PGX-009"
+      ],
+      "id": "CC-012",
+      "reason": "Country-of-risk assessment and provenance semantics are not generated as SHACL rules.",
+      "statement": "Country of risk is an assessment with methodology and provenance, not an intrinsic instrument attribute.",
+      "status": "unsupported",
+      "type": "RULE"
+    }
+  ]
+}

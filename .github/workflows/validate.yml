@@ -20,7 +20,7 @@ jobs:
         run: |
           python tools/compile_model.py --check
           python -m unittest tools.test_compile_model
-      - name: Check generated semantic graph
+      - name: Check generated semantic artefacts and SHACL
         run: |
           python -m tools.generate_semantics --check
           python -m unittest tools.test_generate_semantics

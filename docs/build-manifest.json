@@ -1,5 +1,5 @@
 {
-  "buildTimestampUtc": "2026-12-17T14:11:11Z",
+  "buildTimestampUtc": "2026-12-17T15:26:51Z",
   "document": "Enterprise Financial Instrument Master portal",
   "generatedPaths": [
     ".nojekyll",
@@ -48,7 +48,11 @@
     "scenarios.html",
     "schemes.html",
     "semantic/index.html",
+    "semantic/manifest.json",
     "semantic/ontology.ttl",
+    "semantic/shapes.ttl",
+    "semantic/traceability.ttl",
+    "semantic/validation-results.json",
     "standards.html",
     "temporal-architecture.html",
     "vision.html"

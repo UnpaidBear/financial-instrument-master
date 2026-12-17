@@ -9,10 +9,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from rdflib import Graph, Literal
+from rdflib import BNode, Graph, Literal
 from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
 from tools import generate_semantics as semantic
+from tools.portal import semantic_portal
 
 
 class GenerateSemanticsTests(unittest.TestCase):
@@ -37,8 +38,12 @@ class GenerateSemanticsTests(unittest.TestCase):
         )
         self.assertEqual(
             set(self.graph.subject_objects(fim.referencesConcept)),
-            {(fim[entity["id"]], fim[ref]) for entity in self.sources["entities"]
-             for ref in entity.get("glossaryRefs", [])},
+            {
+                (fim[record["id"]], fim[ref])
+                for collection in ("entities", "generalisations")
+                for record in self.sources[collection]
+                for ref in record.get("glossaryRefs", [])
+            },
         )
         self.assertEqual(
             set(self.graph.subject_objects(RDFS.subClassOf)),
@@ -88,6 +93,115 @@ class GenerateSemanticsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown entities CE-999"):
             semantic.build_graph(sources)
 
+    def test_shapes_map_explicit_forward_and_inverse_cardinalities(self):
+        shapes = semantic.build_shapes_graph(self.sources)
+        sh = semantic.SH
+
+        forward = semantic.FIM["shape-CR-001-forward"]
+        forward_property = semantic.FIM["property-shape-CR-001-forward"]
+        self.assertEqual(list(shapes.objects(forward, sh.targetClass)), [semantic.FIM["CE-001"]])
+        self.assertEqual(list(shapes.objects(forward_property, sh.path)), [semantic.FIM["CR-001"]])
+        self.assertEqual(list(shapes.objects(forward_property, sh["class"])), [semantic.FIM["CE-012"]])
+        self.assertEqual(list(shapes.objects(forward_property, sh.minCount)), [])
+        self.assertEqual(list(shapes.objects(forward_property, sh.maxCount)), [Literal(1)])
+
+        inverse = semantic.FIM["shape-CR-002-inverse"]
+        inverse_property = semantic.FIM["property-shape-CR-002-inverse"]
+        inverse_path = next(shapes.objects(inverse_property, sh.path))
+        self.assertEqual(list(shapes.objects(inverse, sh.targetClass)), [semantic.FIM["CE-013"]])
+        self.assertIsInstance(inverse_path, BNode)
+        self.assertEqual(list(shapes.objects(inverse_path, sh.inversePath)), [semantic.FIM["CR-002"]])
+        self.assertEqual(list(shapes.objects(inverse_property, sh.maxCount)), [Literal(1)])
+
+        self.assertEqual(len(list(shapes.subjects(RDF.type, sh.NodeShape))), 102)
+        coverage = semantic.constraint_coverage(self.sources)
+        self.assertEqual({item["id"] for item in coverage if item["status"] == "unsupported"},
+                         {"CC-003", "CC-004", "CC-005", "CC-006", "CC-007",
+                          "CC-008", "CC-009", "CC-010", "CC-011", "CC-012"})
+
+    def test_pyshacl_reports_valid_missing_excess_and_wrong_class_fixtures(self):
+        results = semantic.synthetic_validation_results(self.sources)
+        self.assertEqual(
+            {case["name"]: case["conforms"] for case in results["cases"]},
+            {
+                "valid mandatory relationship": True,
+                "missing mandatory relationship": False,
+                "excess cardinality": False,
+                "excess inverse cardinality": False,
+                "incorrect target class": False,
+            },
+        )
+        cases = {case["name"]: case for case in results["cases"]}
+        self.assertEqual(cases["missing mandatory relationship"]["violations"][0]["constraintComponent"],
+                         "MinCountConstraintComponent")
+        self.assertEqual(cases["excess cardinality"]["violations"][0]["constraintComponent"],
+                         "MaxCountConstraintComponent")
+        self.assertEqual(cases["excess inverse cardinality"]["violations"][0]["constraintComponent"],
+                         "MaxCountConstraintComponent")
+        self.assertEqual(cases["incorrect target class"]["violations"][0]["constraintComponent"],
+                         "ClassConstraintComponent")
+        self.assertEqual(results["physicalDataProductMappings"]["count"], 0)
+        self.assertEqual(results["externalOntologyAlignment"]["status"], "not implemented or validated")
+
+    def test_logical_traceability_matches_explicit_references_and_expands_patterns(self):
+        logical = semantic.load_logical_model()
+        graph = semantic.build_traceability_graph(logical, self.sources)
+        fim = semantic.FIM
+        self.assertEqual(
+            len(list(graph.subjects(RDF.type, fim.LogicalEntity))),
+            len(logical["entities"]),
+        )
+        expected_attributes = len(logical["attributes"]) + len(semantic.expand_pattern_attributes(logical))
+        self.assertEqual(
+            len(list(graph.subjects(RDF.type, OWL.DatatypeProperty))),
+            expected_attributes,
+        )
+
+        records = (
+            list(logical["entities"])
+            + list(logical["attributes"])
+            + semantic.expand_pattern_attributes(logical)
+        )
+        conceptual_ids = {
+            record["id"]
+            for collection in ("entities", "relationships", "generalisations", "constraints")
+            for record in self.sources[collection]
+        }
+        glossary_ids = {item["id"] for item in self.sources["concepts"] + self.sources["extensions"]}
+        expected_conceptual = {
+            (fim[record["id"]], fim[reference])
+            for record in records
+            for field in ("conceptualRefs", "glossaryRefs")
+            for reference in record.get(field, [])
+            if reference in conceptual_ids
+        }
+        expected_glossary = {
+            (fim[record["id"]], fim[reference])
+            for record in records
+            for field in ("conceptualRefs", "glossaryRefs")
+            for reference in record.get(field, [])
+            if reference in glossary_ids
+        }
+        self.assertEqual(set(graph.subject_objects(fim.referencesConceptual)), expected_conceptual)
+        self.assertEqual(set(graph.subject_objects(fim.referencesConcept)), expected_glossary)
+        self.assertIn((fim["LE-013"], fim["CE-001"]), set(graph.subject_objects(fim.referencesConceptual)))
+        self.assertIn((fim["LE-013"], fim["CON-001"]), set(graph.subject_objects(fim.referencesConcept)))
+        self.assertIn((fim["LE-013"], fim["LA-013-P01"]), set(graph.subject_objects(fim.hasAttribute)))
+
+        combined = semantic.build_graph(self.sources) + graph + semantic.build_shapes_graph(self.sources)
+        query_results = semantic_portal.query_results(combined)
+        self.assertTrue(any(str(row[6]) == str(fim["LA-013-P01"]) for row in query_results[-1][3]))
+        for predicate in (
+            OWL.sameAs, OWL.equivalentClass, OWL.disjointWith, OWL.inverseOf,
+            RDFS.domain, RDFS.range,
+        ):
+            self.assertEqual(list(combined.triples((None, predicate, None))), [])
+
+        invalid = copy.deepcopy(logical)
+        invalid["entities"][0]["conceptualRefs"].append("CE-999")
+        with self.assertRaisesRegex(ValueError, "unknown conceptualRefs source CE-999"):
+            semantic.validate_traceability_references(invalid, self.sources)
+
     def test_turtle_is_valid_fresh_and_deterministic_across_processes(self):
         first = semantic.render_graph(self.graph)
         self.assertEqual(set(Graph().parse(data=first, format="turtle")), set(self.graph))
@@ -100,11 +214,37 @@ class GenerateSemanticsTests(unittest.TestCase):
                 [sys.executable, "-c", code], cwd=semantic.ROOT, env=env, encoding="utf-8"
             )
             self.assertEqual(output, first)
+        all_outputs = semantic.render_outputs()
+        for path, content in all_outputs.items():
+            self.assertEqual(path.read_text(encoding="utf-8"), content)
+        digest_code = """import hashlib
+from tools.generate_semantics import (
+    build_graph, build_shapes_graph, build_traceability_graph, load_logical_model,
+    load_sources, render_graph,
+)
+sources = load_sources()
+logical = load_logical_model()
+graphs = (
+    build_graph(sources),
+    build_traceability_graph(logical, sources),
+    build_shapes_graph(sources),
+)
+content = ''.join(render_graph(graph) for graph in graphs)
+print(hashlib.sha256(content.encode('utf-8')).hexdigest())
+"""
+        digests = []
+        for seed in ("1", "123"):
+            env = dict(os.environ, PYTHONHASHSEED=seed, PYTHONIOENCODING="utf-8")
+            digests.append(subprocess.check_output(
+                [sys.executable, "-c", digest_code], cwd=semantic.ROOT,
+                env=env, encoding="utf-8"
+            ).strip())
+        self.assertEqual(digests[0], digests[1])
 
     def test_check_rejects_missing_or_stale_turtle(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "ontology.ttl"
-            with mock.patch.object(semantic, "OUTPUT", output), \
+            with mock.patch.object(semantic, "render_outputs", return_value={output: "generated"}), \
                     mock.patch("sys.argv", ["generate_semantics", "--check"]), \
                     contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(semantic.main(), 1)

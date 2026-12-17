@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the deterministic static architecture portal in docs/.
 
-Python 3.8 standard library only. It reads authoritative repository artefacts,
+It reads authoritative repository artefacts and the generated RDF graph,
 runs the existing Node test suites and repository validator, copies existing
 demonstrator engines, and writes the synthetic GitHub Pages portal.
 """
@@ -18,11 +18,17 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from rdflib import Graph
+
 
 ROOT = Path(__file__).resolve().parents[2]
 PORTAL_SOURCE = ROOT / "tools" / "portal"
 OUT = ROOT / "docs"
 ASSETS = OUT / "assets"
+sys.path.insert(0, str(ROOT))
+
+from tools.generate_semantics import OUTPUT as SEMANTIC_OUTPUT, build_graph, load_sources, render_graph
+from tools.portal.semantic_portal import render_semantic_page
 
 
 def load_json(rel):
@@ -51,6 +57,7 @@ def nav_items():
         ("Glossary", "glossary.html"),
         ("Standards", "standards.html"),
         ("Conceptual model", "conceptual-model.html"),
+        ("Ontology & Semantic Engineering", "semantic/"),
         ("Logical model", "logical-model.html"),
         ("Identifier schemes", "schemes.html"),
         ("Identification patterns", "patterns.html"),
@@ -520,6 +527,12 @@ def run_validation():
 
 
 def build():
+    expected_semantic = render_graph(build_graph(load_sources()))
+    if not SEMANTIC_OUTPUT.is_file() or SEMANTIC_OUTPUT.read_text(encoding="utf-8") != expected_semantic:
+        raise ValueError("Semantic graph is missing or stale; run python -m tools.generate_semantics")
+    semantic_graph = Graph().parse(data=expected_semantic, format="turtle")
+    semantic_body = render_semantic_page(semantic_graph, table, esc)
+
     if OUT.exists():
         for child in OUT.iterdir():
             if child.is_dir():
@@ -736,10 +749,10 @@ def build():
         glossary_cards.append(
             '<article class="glossary-entry" id="%s" data-search="%s %s %s"><h2>%s</h2><p>%s</p>'
             '<div class="entry-meta"><span class="label">Semantic distinction</span><p>%s</p></div>'
-            '<div class="entry-meta"><span class="label">Stable ID</span><span class="id-token">%s</span></div>'
+            '<div class="entry-meta"><span class="label">Stable ID</span><a class="id-link" href="semantic/#%s">%s</a></div>'
             '<div class="entry-meta"><span class="label">Model references</span><div>%s</div></div></article>' %
             (cid, esc(name.lower()), esc(definition.lower()), esc(cid.lower()), esc(name),
-             esc(definition), esc(distinction), esc(cid), refs or '<span class="muted">No direct model reference in source</span>')
+             esc(definition), esc(distinction), esc(cid), esc(cid), refs or '<span class="muted">No direct model reference in source</span>')
         )
     glossary_body = (
         '<section class="page-heading"><p class="eyebrow">Enterprise vocabulary</p><h1>Business glossary</h1>'
@@ -753,7 +766,8 @@ def build():
     ent_rows = []
     for ent in conceptual["entities"]:
         ent_rows.append((
-            '<span id="%s" class="anchor-target"></span><strong>%s</strong>' % (esc(ent["id"]), esc(ent["name"])),
+            '<span id="%s" class="anchor-target"></span><strong>%s</strong><br><a class="id-link" href="semantic/#%s">%s ontology class</a>' %
+            (esc(ent["id"]), esc(ent["name"]), esc(ent["id"]), esc(ent["id"])),
             esc(ent["definition"]),
             code_refs(ent.get("glossaryRefs", [])),
             code_refs(ent.get("principleRefs", [])),
@@ -767,7 +781,8 @@ def build():
     rel_rows = []
     for r in conceptual["relationships"]:
         cardinality = r["cardinality"]
-        rel_rows.append((r["id"], esc(r["name"]), esc(r["inverseName"]), '<a href="#%s">%s</a>' % (r["from"], r["from"]),
+        rel_rows.append(('<span id="%s" class="anchor-target"></span><a class="id-link" href="semantic/#%s">%s</a>' %
+                         (esc(r["id"]), esc(r["id"]), esc(r["id"])), esc(r["name"]), esc(r["inverseName"]), '<a href="#%s">%s</a>' % (r["from"], r["from"]),
                          '<a href="#%s">%s</a>' % (r["to"], r["to"]),
                          esc(cardinality["forward"] + " / " + cardinality["inverse"])))
     conceptual_body = (
@@ -780,6 +795,11 @@ def build():
         '<h2>Relationships</h2>' + table(["ID", "Name", "Inverse", "From", "To", "Forward / inverse cardinality"], rel_rows)
     )
     write_page("conceptual-model.html", "Conceptual data model", "Home / Conceptual model", conceptual_body, active="Conceptual model")
+
+    write_page("semantic/index.html", "Ontology & Semantic Engineering",
+               "Home / Ontology & Semantic Engineering", semantic_body,
+               depth=1, active="Ontology & Semantic Engineering")
+    shutil.copy2(SEMANTIC_OUTPUT, OUT / "semantic" / "ontology.ttl")
 
     # Logical model catalogue and subject-area SVG.
     logical_rows = []
@@ -1089,7 +1109,7 @@ def build():
     manifest = {
         "document": "Enterprise Financial Instrument Master portal",
         "buildTimestampUtc": build_time,
-        "pageCount": 20,
+        "pageCount": len(list(OUT.rglob("*.html"))),
         "metrics": metrics,
         "testResults": {
             "identity": identity_tests,

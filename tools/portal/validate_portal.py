@@ -16,6 +16,9 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from rdflib import Graph, Namespace
+from rdflib.namespace import OWL, RDF, SKOS
+
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs"
@@ -43,8 +46,10 @@ class HTMLIndex(html.parser.HTMLParser):
         self.unrendered_mermaid = False
         self.entity_refs = {}
         self.glossary_refs = {}
+        self.semantic_refs = {}
         self.row = None
         self.glossary_entry = None
+        self.semantic_entry = None
         self.current_link = None
         self.diagram_nodes = []
 
@@ -59,6 +64,8 @@ class HTMLIndex(html.parser.HTMLParser):
                 self.row["links"].append(attrs["href"])
             if self.glossary_entry is not None:
                 self.glossary_entry["links"].append(attrs["href"])
+            if self.semantic_entry is not None:
+                self.semantic_entry["links"].append(attrs["href"])
         if tag in ("link", "script", "img") and attrs.get("href"):
             self.assets.append(attrs["href"])
         if tag in ("script", "img") and attrs.get("src"):
@@ -75,6 +82,8 @@ class HTMLIndex(html.parser.HTMLParser):
             self.row["id"] = attrs["id"]
         if tag == "article" and "glossary-entry" in classes:
             self.glossary_entry = {"id": attrs.get("id"), "links": []}
+        if tag == "article" and "semantic-entry" in classes:
+            self.semantic_entry = {"id": attrs.get("id"), "links": []}
         if tag == "g" and "entity-node" in classes:
             self.diagram_nodes.append(self.current_link)
         if "mermaid" in classes and tag in ("pre", "code", "div"):
@@ -100,6 +109,9 @@ class HTMLIndex(html.parser.HTMLParser):
         if tag == "article" and self.glossary_entry is not None:
             self.glossary_refs[self.glossary_entry["id"]] = self.glossary_entry["links"]
             self.glossary_entry = None
+        if tag == "article" and self.semantic_entry is not None:
+            self.semantic_refs[self.semantic_entry["id"]] = self.semantic_entry["links"]
+            self.semantic_entry = None
         if tag == "a":
             self.current_link = None
         if tag == "figure":
@@ -116,9 +128,6 @@ def validate():
     errors = []
     warnings = []
     html_files = sorted(OUT.rglob("*.html"))
-    if len(html_files) != 20:
-        errors.append("expected 20 portal HTML pages, found %d" % len(html_files))
-
     required_pages = {
         "index.html", "dashboard.html", "vision.html", "principles.html",
         "glossary.html", "standards.html", "conceptual-model.html",
@@ -126,8 +135,10 @@ def validate():
         "identity-resolution.html", "temporal-architecture.html",
         "corporate-actions.html", "instrument-lifecycle.html",
         "decisions.html", "open-questions.html", "api-contract.html",
-        "scenarios.html", "quality.html", "demonstrators.html",
+        "scenarios.html", "quality.html", "demonstrators.html", "semantic/index.html",
     }
+    if len(html_files) != len(required_pages):
+        errors.append("expected %d portal HTML pages, found %d" % (len(required_pages), len(html_files)))
     actual_pages = {str(p.relative_to(OUT)).replace("\\", "/") for p in html_files}
     for page in sorted(required_pages - actual_pages):
         errors.append("missing required navigation page: %s" % page)
@@ -219,6 +230,44 @@ def validate():
             elif links != {key: names[key] for key in keys}:
                 errors.append("conceptual-model.html: incorrect Mermaid entity links")
 
+    semantic_index = indices.get("semantic/index.html")
+    semantic_path = OUT / "semantic" / "ontology.ttl"
+    original_semantic_path = ROOT / "semantic" / "generated" / "ontology.ttl"
+    if not semantic_path.is_file():
+        errors.append("missing published semantic ontology")
+    elif semantic_index and conceptual_index and glossary_index:
+        if not original_semantic_path.is_file() or semantic_path.read_bytes() != original_semantic_path.read_bytes():
+            errors.append("published semantic ontology differs from generated ontology")
+        graph = Graph().parse(semantic_path, format="turtle")
+        fim = Namespace("https://unpaidbear.github.io/financial-instrument-master/semantic/#")
+        for term in set(graph.subjects()):
+            identifier = str(term)[len(str(fim)):] if str(term).startswith(str(fim)) else None
+            if identifier and identifier not in semantic_index.ids:
+                errors.append("semantic/index.html: missing semantic URI anchor " + identifier)
+        for term in graph.subjects(RDF.type, OWL.Class):
+            identifier = str(term)[len(str(fim)):]
+            links = semantic_index.semantic_refs.get(identifier, [])
+            if "../conceptual-model.html#" + identifier not in links:
+                errors.append(identifier + ": missing semantic-to-conceptual link")
+            if "semantic/#" + identifier not in conceptual_index.entity_refs.get(identifier, []):
+                errors.append(identifier + ": missing conceptual-to-semantic link")
+            for concept in graph.objects(term, fim.referencesConcept):
+                concept_id = str(concept)[len(str(fim)):]
+                if "#" + concept_id not in links:
+                    errors.append(identifier + ": missing semantic concept link " + concept_id)
+                if "#" + identifier not in semantic_index.semantic_refs.get(concept_id, []):
+                    errors.append(concept_id + ": missing semantic class link " + identifier)
+        for term in graph.subjects(RDF.type, SKOS.Concept):
+            identifier = str(term)[len(str(fim)):]
+            if "../glossary.html#" + identifier not in semantic_index.semantic_refs.get(identifier, []):
+                errors.append(identifier + ": missing semantic-to-glossary link")
+            if "semantic/#" + identifier not in glossary_index.glossary_refs.get(identifier, []):
+                errors.append(identifier + ": missing glossary-to-semantic link")
+        for term in graph.subjects(RDF.type, OWL.ObjectProperty):
+            identifier = str(term)[len(str(fim)):]
+            if "../conceptual-model.html#" + identifier not in semantic_index.semantic_refs.get(identifier, []):
+                errors.append(identifier + ": missing semantic-to-relationship link")
+
     for rel, parser in indices.items():
         page = OUT / rel
         for href in parser.links + parser.assets:
@@ -233,6 +282,8 @@ def validate():
                 target = page
             else:
                 target = (page.parent / path_text).resolve()
+            if target.is_dir():
+                target = target / "index.html"
             if not target.exists():
                 errors.append("%s: broken internal link or asset %s" % (rel, href))
                 continue
@@ -250,7 +301,8 @@ def validate():
         destinations = set()
         for href in index.links:
             if href and not urlsplit(href).scheme and urlsplit(href).path:
-                destinations.add(urlsplit(href).path)
+                destination = urlsplit(href).path
+                destinations.add(destination + "index.html" if destination.endswith("/") else destination)
         for page in sorted(required_pages - {"index.html"}):
             if page not in destinations:
                 warnings.append("index navigation does not directly list %s" % page)

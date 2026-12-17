@@ -27,6 +27,50 @@ conventions without changing meaning or published URLs.
 - Provide a non-mutating freshness check and run it in CI. Where a portal embeds
   build timestamps, exclude only those timestamps from freshness comparison.
 
+## Interactive model navigation
+
+- Generate clickable, keyboard-accessible diagram entities from authoritative
+  model references. Link each entity to its definition using its stable ID as
+  a bookmarkable URL fragment; do not infer relationships from display labels.
+- Generate bidirectional links between business concepts and conceptual
+  entities. Where authoritative references exist, link onwards to logical
+  models and attributes, and to physical data products; do not invent mappings.
+- Apply consistent identifier anchors, link behaviour and accessible focus across
+  architecture portals, retaining existing URLs, layouts and styling.
+- Automatically validate link targets, fragments, mappings and reverse links,
+  including links created when diagrams render. Test keyboard navigation and
+  fail validation for missing or incorrect references.
+
+The Financial Instrument Master is the reference pattern: its
+[portal generator](tools/portal/build_portal.py) derives entity and glossary
+links from the compiled authoritative sources; its
+[Mermaid renderer](tools/portal/assets/mermaid-renderer.js) adds diagram links;
+and its [portal validator](tools/portal/validate_portal.py) checks mappings and
+targets. See the [live conceptual model](https://unpaidbear.github.io/financial-instrument-master/conceptual-model.html).
+Physical data-product navigation is required where such references exist; it is
+not demonstrated by this pilot.
+
+## Semantic generation and publication
+
+- Generate RDFLib Turtle from authoritative glossary and conceptual sources:
+  SKOS concepts, OWL classes and object properties, and RDFS subclass links.
+  Keep concepts distinct from classes and instances. Generate explicit
+  traceability links only from source references; preserve approval status.
+- Derive stable semantic URIs from existing identifiers. Publish the generated
+  Turtle and a dereferenceable namespace with catalogue anchors, linking both
+  ways to the existing portal. Treat endpoint references as annotations unless
+  stronger axioms are explicitly approved.
+- Execute demonstration SPARQL against the generated graph during the portal
+  build and display actual results. Validate syntax, identifier uniqueness,
+  references, deterministic generation, URI anchors and portal links in CI.
+  Do not manually maintain the RDF or infer unsupported constraints.
+
+The Financial Instrument Master reference uses
+[generate_semantics.py](tools/generate_semantics.py),
+[semantic_portal.py](tools/portal/semantic_portal.py) and the existing portal
+build and validation workflow. Graph databases, live SPARQL services, SHACL and
+instance data are not required by this pattern.
+
 ## Validation and equivalence
 
 - Capture the clean baseline, model content and existing validation results.

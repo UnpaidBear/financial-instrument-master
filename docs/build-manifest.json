@@ -1,5 +1,5 @@
 {
-  "buildTimestampUtc": "2026-12-17T13:32:11Z",
+  "buildTimestampUtc": "2026-12-17T14:11:11Z",
   "document": "Enterprise Financial Instrument Master portal",
   "generatedPaths": [
     ".nojekyll",
@@ -47,6 +47,8 @@
     "quality.html",
     "scenarios.html",
     "schemes.html",
+    "semantic/index.html",
+    "semantic/ontology.ttl",
     "standards.html",
     "temporal-architecture.html",
     "vision.html"
@@ -72,7 +74,7 @@
     "Temporal rules": 22,
     "Temporal scenarios": 21
   },
-  "pageCount": 20,
+  "pageCount": 21,
   "testResults": {
     "identity": {
       "failed": 0,

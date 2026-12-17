@@ -20,6 +20,10 @@ jobs:
         run: |
           python tools/compile_model.py --check
           python -m unittest tools.test_compile_model
+      - name: Check generated semantic graph
+        run: |
+          python -m tools.generate_semantics --check
+          python -m unittest tools.test_generate_semantics
       - name: Validate architecture and demonstrators
         run: |
           python tools/validate_repository.py

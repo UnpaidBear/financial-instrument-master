@@ -44,6 +44,7 @@ All fixture data is synthetic. Browser entitlement behaviour is illustrative, no
 | `demonstrator/` | Existing reference engines |
 | `tests/` | Identity and temporal test suites |
 | `tools/portal/` | Deterministic static portal build and validation |
+| `semantic/generated/` | Generated Phase 2A Turtle graph |
 | `docs/` | Generated GitHub Pages website |
 
 ## Granular conceptual model sources
@@ -88,6 +89,23 @@ Use `python tools/compile_model.py --check` and
 The [migration standard](model-as-code-migration-standard.md) describes the
 reusable approach for subsequent repositories.
 
+## Semantic graph (Phase 2A)
+
+Run `python -m tools.generate_semantics` to generate
+`semantic/generated/ontology.ttl` from the glossary and conceptual YAML.
+Use `python -m tools.generate_semantics --check` and
+`python -m unittest tools.test_generate_semantics` to validate it. Do not edit
+the Turtle file directly. The portal publishes its stable identifier-based URI
+anchors under `semantic/`.
+
+The graph contains glossary concepts, conceptual classes and explicitly
+referenced object properties and subclass links. Relationship endpoints are
+annotations, not global OWL domain or range axioms. The YAML remains
+authoritative: cardinality constraints, logical/physical traceability, SHACL
+and instance data are outside this phase. The portal publishes the Turtle graph,
+identifier-based semantic URI anchors, catalogues and six build-time SPARQL
+examples; it does not provide a live query service.
+
 ## Validation and known limitations
 
 The final local quality gate has:
@@ -95,13 +113,13 @@ The final local quality gate has:
 - 44 identity tests passed, 0 failed, 1 unsupported scenario
 - 106 temporal tests passed, 0 failed
 - 44 repository structural checks passed, 0 failed, 1 known warning
-- 20 generated pages, 0 portal validation errors or warnings
+- 21 generated pages, 0 portal validation errors or warnings
 
 SCN-020 remains unsupported. AI-01 through AI-06, model gaps and external standards verification requirements remain documented in the portal. OpenAPI validation is structural only and does not establish conformance.
 
 ## Phase 07 portal
 
-Install the YAML dependency used by the granular model compiler:
+Install the dependencies used by the model compiler and semantic generator:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -110,6 +128,7 @@ python -m pip install -r requirements.txt
 Build the generated GitHub Pages portal from the canonical artefacts:
 
 ```powershell
+python -m tools.generate_semantics
 python tools/portal/build_portal.py
 ```
 
@@ -117,13 +136,8 @@ Architecture diagrams render offline in the browser using the locally hosted Mer
 Conceptual diagram entities link to their stable `CE-nnn` definitions; entity
 and glossary links support navigation in both directions and keyboard access.
 
-Verified local fallback on this machine:
-
-```powershell
-& "C:\Program Files\LibreOffice\program\python.exe" tools/portal/build_portal.py
-& "C:\Program Files\LibreOffice\program\python.exe" tools/portal/validate_portal.py
-& "C:\Program Files\LibreOffice\program\python.exe" -m http.server 8000 --directory docs
-```
+Use a Python environment with the installed requirements for portal builds and
+validation; the LibreOffice Python fallback may not include those dependencies.
 
 Validate the repository artefacts and generated portal:
 

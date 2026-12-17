@@ -38,7 +38,15 @@ class HTMLIndex(html.parser.HTMLParser):
         self.mermaid_sources = []
         self.mermaid_figure = None
         self.mermaid_source = None
+        self.mermaid_entity_links = None
+        self.linked_mermaid_sources = []
         self.unrendered_mermaid = False
+        self.entity_refs = {}
+        self.glossary_refs = {}
+        self.row = None
+        self.glossary_entry = None
+        self.current_link = None
+        self.diagram_nodes = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -46,6 +54,11 @@ class HTMLIndex(html.parser.HTMLParser):
             self.ids.append(attrs["id"])
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
+            self.current_link = attrs["href"]
+            if self.row is not None:
+                self.row["links"].append(attrs["href"])
+            if self.glossary_entry is not None:
+                self.glossary_entry["links"].append(attrs["href"])
         if tag in ("link", "script", "img") and attrs.get("href"):
             self.assets.append(attrs["href"])
         if tag in ("script", "img") and attrs.get("src"):
@@ -53,8 +66,17 @@ class HTMLIndex(html.parser.HTMLParser):
         classes = attrs.get("class", "").split()
         if tag == "figure" and "mermaid-diagram" in classes:
             self.mermaid_figure = attrs.get("data-source-sha256")
+            self.mermaid_entity_links = attrs.get("data-entity-links")
         if tag == "template" and "mermaid-source" in classes:
             self.mermaid_source = []
+        if tag == "tr":
+            self.row = {"id": None, "links": []}
+        if self.row is not None and re.fullmatch(r"CE-\d{3}", attrs.get("id", "")):
+            self.row["id"] = attrs["id"]
+        if tag == "article" and "glossary-entry" in classes:
+            self.glossary_entry = {"id": attrs.get("id"), "links": []}
+        if tag == "g" and "entity-node" in classes:
+            self.diagram_nodes.append(self.current_link)
         if "mermaid" in classes and tag in ("pre", "code", "div"):
             self.unrendered_mermaid = True
 
@@ -68,9 +90,21 @@ class HTMLIndex(html.parser.HTMLParser):
         if tag == "template" and self.mermaid_source is not None:
             source = "".join(self.mermaid_source)
             self.mermaid_sources.append((self.mermaid_figure, source))
+            if self.mermaid_entity_links is not None:
+                self.linked_mermaid_sources.append((source, self.mermaid_entity_links))
             self.mermaid_source = None
+        if tag == "tr" and self.row is not None:
+            if self.row["id"]:
+                self.entity_refs[self.row["id"]] = self.row["links"]
+            self.row = None
+        if tag == "article" and self.glossary_entry is not None:
+            self.glossary_refs[self.glossary_entry["id"]] = self.glossary_entry["links"]
+            self.glossary_entry = None
+        if tag == "a":
+            self.current_link = None
         if tag == "figure":
             self.mermaid_figure = None
+            self.mermaid_entity_links = None
 
 
 def load_json(path):
@@ -143,6 +177,47 @@ def validate():
             errors.append("%s: missing, duplicate, or unexpected Mermaid diagrams" % rel)
         if actual and not {"assets/mermaid.min.js", "assets/mermaid-renderer.js"}.issubset(set(parser.assets)):
             errors.append("%s: Mermaid renderer scripts missing" % rel)
+
+    conceptual_index = indices.get("conceptual-model.html")
+    glossary_index = indices.get("glossary.html")
+    if conceptual_index and glossary_index:
+        conceptual = load_json(ROOT / "models/conceptual/conceptual-model.json")
+        entities = {entity["id"]: entity for entity in conceptual["entities"]}
+        names = {re.sub(r"[^a-z0-9]", "", entity["name"].lower()): entity["id"]
+                 for entity in entities.values()}
+        for entity_id, entity in entities.items():
+            references = entity.get("glossaryRefs", [])
+            links = conceptual_index.entity_refs.get(entity_id, [])
+            for ref in references:
+                if "glossary.html#" + ref not in links:
+                    errors.append("%s: missing glossary link to %s" % (entity_id, ref))
+                if "conceptual-model.html#" + entity_id not in glossary_index.glossary_refs.get(ref, []):
+                    errors.append("%s: missing reverse link to %s" % (ref, entity_id))
+        for href in conceptual_index.diagram_nodes:
+            if not href or not href.startswith("#") or href[1:] not in entities:
+                errors.append("conceptual-model.html: diagram entity missing valid definition link")
+        if not conceptual_index.diagram_nodes:
+            errors.append("conceptual-model.html: focused diagram has no entities")
+        if len(conceptual_index.linked_mermaid_sources) != len(conceptual_index.mermaid_sources):
+            errors.append("conceptual-model.html: conceptual Mermaid diagram links missing")
+        for source, encoded in conceptual_index.linked_mermaid_sources:
+            try:
+                links = json.loads(encoded)
+            except json.JSONDecodeError:
+                errors.append("conceptual-model.html: invalid Mermaid entity link data")
+                continue
+            if source.startswith("classDiagram"):
+                pairs = re.findall(r"^\s*(\w+)\s+<\|--\s+(\w+)", source, re.M)
+                declared = re.findall(r"^\s*class\s+(\w+)\s*\{", source, re.M)
+            else:
+                pairs = re.findall(r"^\s*(\w+)\s+[|o}{.]+--[|o}{.]+\s+(\w+)\s*:", source, re.M)
+                declared = re.findall(r"^\s*(\w+)\s*\{", source, re.M)
+            keys = {re.sub(r"[^a-z0-9]", "", name.lower())
+                    for name in declared + [name for pair in pairs for name in pair]}
+            if not keys or any(key not in names for key in keys):
+                errors.append("conceptual-model.html: unknown or missing Mermaid entities")
+            elif links != {key: names[key] for key in keys}:
+                errors.append("conceptual-model.html: incorrect Mermaid entity links")
 
     for rel, parser in indices.items():
         page = OUT / rel

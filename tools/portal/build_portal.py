@@ -167,15 +167,17 @@ def code_refs(ids):
     return " ".join(links)
 
 
-def mermaid_block(source):
+def mermaid_block(source, entity_links=None):
     digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
-    return ('<figure class="mermaid-diagram" data-source-sha256="%s">'
+    links = (' data-entity-links="%s"' % esc(json.dumps(entity_links, sort_keys=True))) if entity_links is not None else ""
+    role = "group" if entity_links is not None else "img"
+    return ('<figure class="mermaid-diagram" data-source-sha256="%s"%s>'
             '<template class="mermaid-source">%s</template>'
-            '<div class="mermaid-viewport" tabindex="0" role="region" aria-label="Scrollable architecture diagram"><div class="mermaid-output" role="img" '
+            '<div class="mermaid-viewport" tabindex="0" role="region" aria-label="Scrollable architecture diagram"><div class="mermaid-output" role="%s" '
             'aria-label="Architecture diagram"></div></div>'
             '<figcaption><span class="mermaid-status" role="status">Rendering diagram...</span> '
             'Scroll horizontally to view wide diagrams.</figcaption>'
-            '<noscript>JavaScript is required to render this diagram.</noscript></figure>') % (digest, esc(source))
+            '<noscript>JavaScript is required to render this diagram.</noscript></figure>') % (digest, links, esc(source), role)
 
 
 def markdown_to_html(text):
@@ -348,10 +350,32 @@ def markdown_to_html(text):
     return "".join(out)
 
 
-def model_mermaid_diagrams(text):
+def entity_key(name):
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def diagram_entity_names(source):
+    if source.startswith("classDiagram"):
+        pairs = re.findall(r"^\s*(\w+)\s+<\|--\s+(\w+)", source, re.M)
+        declared = re.findall(r"^\s*class\s+(\w+)\s*\{", source, re.M)
+    elif source.startswith("erDiagram"):
+        pairs = re.findall(r"^\s*(\w+)\s+[|o}{.]+--[|o}{.]+\s+(\w+)\s*:", source, re.M)
+        declared = re.findall(r"^\s*(\w+)\s*\{", source, re.M)
+    else:
+        raise ValueError("Unsupported conceptual diagram type")
+    return set(declared).union(name for pair in pairs for name in pair)
+
+
+def model_mermaid_diagrams(text, entities=None):
     """Render the canonical model Markdown's titled Mermaid blocks."""
     heading = ""
     diagrams = []
+    entity_ids = {}
+    for entity in entities or []:
+        key = entity_key(entity["name"])
+        if key in entity_ids:
+            raise ValueError("Ambiguous conceptual diagram entity name: " + entity["name"])
+        entity_ids[key] = entity["id"]
     lines = text.replace("\r\n", "\n").split("\n")
     i = 0
     while i < len(lines):
@@ -366,13 +390,26 @@ def model_mermaid_diagrams(text):
                 i += 1
             if i == len(lines):
                 raise ValueError("Unclosed Mermaid block in model Markdown")
-            block.append(lines[i])
-            diagrams.append("<h3>%s</h3>%s" % (esc(heading), markdown_to_html("\n".join(block))))
+            source = "\n".join(block[1:])
+            if entities is None:
+                diagrams.append("<h3>%s</h3>%s" % (esc(heading), mermaid_block(source)))
+                i += 1
+                continue
+            names = diagram_entity_names(source)
+            if not names:
+                raise ValueError("No entities found in conceptual diagram: " + heading)
+            links = {}
+            for name in sorted(names):
+                key = entity_key(name)
+                if key not in entity_ids:
+                    raise ValueError("Unknown conceptual diagram entity: " + name)
+                links[key] = entity_ids[key]
+            diagrams.append("<h3>%s</h3>%s" % (esc(heading), mermaid_block(source, links)))
         i += 1
     return "".join(diagrams)
 
 
-def svg_diagram(title, nodes, edges, width=980, height=620):
+def svg_diagram(title, nodes, edges, width=980, height=620, entity_links=False):
     positions = {}
     cols = 5
     for i, node in enumerate(nodes):
@@ -382,7 +419,8 @@ def svg_diagram(title, nodes, edges, width=980, height=620):
         y = 25 + row * 130
         positions[node["id"]] = (x, y)
     marker_id = "arrow-" + re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-").lower()
-    parts = ['<svg class="model-svg" viewBox="0 0 %d %d" role="img" aria-label="%s">' % (width, height, esc(title))]
+    parts = ['<svg class="model-svg" viewBox="0 0 %d %d" role="%s" aria-label="%s">' %
+             (width, height, "group" if entity_links else "img", esc(title))]
     for edge in edges:
         a = positions.get(edge["from"])
         b = positions.get(edge["to"])
@@ -396,12 +434,17 @@ def svg_diagram(title, nodes, edges, width=980, height=620):
     parts.append('<defs><marker id="%s" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#64748b"/></marker></defs>' % marker_id)
     for node in nodes:
         x, y = positions[node["id"]]
-        parts.append('<g class="entity-node" tabindex="0"><rect x="%d" y="%d" width="160" height="76" rx="6"/>'
+        if entity_links:
+            parts.append('<a class="diagram-entity-link" href="#%s" aria-label="%s: %s">' %
+                         (esc(node["id"]), esc(node["id"]), esc(node["name"])))
+        parts.append('<g class="entity-node"%s><rect x="%d" y="%d" width="160" height="76" rx="6"/>'
                      '<text x="%d" y="%d" class="entity-id">%s</text>'
                      '<text x="%d" y="%d" class="entity-name">%s</text></g>' % (
-                         x, y, x + 10, y + 22, esc(node["id"]), x + 10, y + 48,
+                         "" if entity_links else ' tabindex="0"', x, y, x + 10, y + 22, esc(node["id"]), x + 10, y + 48,
                          esc(node["name"])[:24]
                      ))
+        if entity_links:
+            parts.append("</a>")
     parts.append("</svg>")
     return "".join(parts)
 
@@ -719,7 +762,8 @@ def build():
     focused_nodes = [e for e in conceptual["entities"] if e["id"] in focused_ids]
     focused_edges = [r for r in conceptual["relationships"] if r["from"] in focused_ids and r["to"] in focused_ids]
     conceptual_svg = svg_diagram("Instrument identity, issuer, listing, trading line and identifier assignment focus",
-                                 focused_nodes, [{"from": r["from"], "to": r["to"], "name": r["name"]} for r in focused_edges])
+                                 focused_nodes, [{"from": r["from"], "to": r["to"], "name": r["name"]} for r in focused_edges],
+                                 entity_links=True)
     rel_rows = []
     for r in conceptual["relationships"]:
         cardinality = r["cardinality"]
@@ -731,7 +775,7 @@ def build():
         '<p>%s</p></section>' % esc(conceptual["model"]["note"]) +
         '<h2 id="focused-view">Focused identity and market representation view</h2>' + conceptual_svg +
         '<h2>Canonical conceptual diagrams</h2>' +
-        model_mermaid_diagrams(read_text("models/conceptual/conceptual-model.md")) +
+        model_mermaid_diagrams(read_text("models/conceptual/conceptual-model.md"), conceptual["entities"]) +
         '<h2>Entities</h2>' + table(["ID and name", "Definition", "Glossary references", "Principle references"], ent_rows) +
         '<h2>Relationships</h2>' + table(["ID", "Name", "Inverse", "From", "To", "Forward / inverse cardinality"], rel_rows)
     )

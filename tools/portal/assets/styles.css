@@ -240,6 +240,8 @@ pre { max-width: 100%; overflow-x: auto; }
 .relationship-line { stroke: #94a3b8; stroke-width: 1.5; }
 .entity-node rect { fill: var(--white); stroke: #93b3dc; stroke-width: 1; }
 .entity-node text { fill: var(--navy); }
+.diagram-entity-link { cursor: pointer; }
+.diagram-entity-link:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 3px; }
 .entity-id { font-size: 11px; font-weight: 700; fill: var(--blue) !important; }
 .entity-name { font-size: 12px; }
 

@@ -80,7 +80,7 @@ Use `python tools/compile_model.py --check` and
    the source file. Do not reuse the ID; Git history preserves the old record.
 4. **Regenerate and validate:** Run the compiler and portal build above, then
    the freshness checks, `python -m unittest tools.test_compile_model`,
-   `python -m unittest discover -s tools/portal -p test_check_generated_portal.py`,
+   `python -m unittest discover -s tools/portal -p "test_*portal*.py"`,
    `python tools/validate_repository.py`, the identity and temporal Node
    suites, and `python tools/portal/validate_portal.py`. Review source and
    generated diffs together. CI runs these checks on pushes and pull requests.
@@ -114,6 +114,8 @@ python tools/portal/build_portal.py
 ```
 
 Architecture diagrams render offline in the browser using the locally hosted Mermaid 10.9.3 renderer (MIT license). Their authoritative definitions remain the Mermaid blocks in the architecture Markdown.
+Conceptual diagram entities link to their stable `CE-nnn` definitions; entity
+and glossary links support navigation in both directions and keyboard access.
 
 Verified local fallback on this machine:
 

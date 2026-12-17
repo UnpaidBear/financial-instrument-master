@@ -27,6 +27,6 @@ jobs:
           node tests/test-temporal.mjs
       - name: Check generated portal and links
         run: |
-          python -m unittest discover -s tools/portal -p test_check_generated_portal.py
+          python -m unittest discover -s tools/portal -p "test_*portal*.py"
           python tools/portal/check_generated_portal.py
           python tools/portal/validate_portal.py

@@ -85,9 +85,25 @@ def nav_items():
 def page_shell(title, breadcrumb, body, depth=0, active="", extra_head="", extra_body=""):
     nav = []
     prefix = "../" * depth
-    for label, href in nav_items():
-        cls = ' class="active"' if label == active else ""
-        nav.append('<a href="%s%s"%s>%s</a>' % (prefix, href, cls, esc(label)))
+    items = nav_items()
+    groups = (
+        ("Overview", items[1:6]),
+        ("Information models", items[6:9]),
+        ("Identity & lifecycle", items[9:15]),
+        ("Governance & assurance", items[15:20]),
+    )
+
+    def nav_link(item):
+        label, href = item
+        current = ' class="active" aria-current="page"' if label == active else ""
+        return '<a href="%s%s"%s>%s</a>' % (prefix, href, current, esc(label))
+
+    nav.append(nav_link(items[0]))
+    for label, links in groups:
+        current = ' class="current-group"' if any(item[0] == active for item in links) else ""
+        nav.append('<details class="nav-group"><summary%s>%s</summary><div class="nav-menu">%s</div></details>'
+                   % (current, esc(label), "".join(nav_link(item) for item in links)))
+    nav.append(nav_link(items[20]))
     asset = rel_asset(depth)
     return """<!doctype html>
 <html lang="en">
@@ -99,6 +115,7 @@ def page_shell(title, breadcrumb, body, depth=0, active="", extra_head="", extra
   %s
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="%sindex.html">

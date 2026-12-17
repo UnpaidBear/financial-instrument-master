@@ -9,6 +9,19 @@ import validate_portal
 
 
 class ModelNavigationTests(unittest.TestCase):
+    def test_grouped_navigation_retains_every_page_at_each_depth(self):
+        for depth in (0, 1):
+            page = build_portal.page_shell("Semantic", "Semantic", "", depth=depth,
+                                           active="Ontology & Semantic Engineering")
+            navigation = page.split('<nav id="primary-nav"', 1)[1].split("</nav>", 1)[0]
+            parser = validate_portal.HTMLIndex()
+            parser.feed(navigation)
+            self.assertCountEqual(
+                parser.links, ["../" * depth + href for _, href in build_portal.nav_items()]
+            )
+            self.assertEqual(navigation.count('<details class="nav-group">'), 4)
+            self.assertIn('aria-current="page"', navigation)
+
     def test_diagram_links_use_stable_entity_ids(self):
         entities = [
             {"id": "CE-001", "name": "Financial Instrument"},

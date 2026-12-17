@@ -1,0 +1,6 @@
+id: CON-039
+name: Identity Resolution
+definition: The process of determining the Enterprise Instrument Identity, and resolution target, for a presented identifier or pattern in context and at a time.
+semanticDistinctions: May return one, many or no result. Distinct from Match and Merge.
+section: 3
+status: Proposed

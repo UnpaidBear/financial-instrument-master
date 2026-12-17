@@ -1,0 +1,18 @@
+id: CG-001
+name: Financial Instrument structural kinds
+parent: CE-001
+children:
+- CE-002
+- CE-005
+- CE-006
+discriminator: structural kind
+disjointness: overlapping
+completeness: incomplete
+glossaryRefs:
+- CON-001
+- CON-002
+- CON-010
+principleRefs:
+- PRN-010
+assumptions:
+- Other instrument kinds may exist; Security, Fund Interest and Derivative may overlap in some jurisdictions.

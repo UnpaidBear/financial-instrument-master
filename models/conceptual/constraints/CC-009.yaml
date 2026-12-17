@@ -1,0 +1,8 @@
+id: CC-009
+type: IDENTITY_SEPARATION
+statement: Derivative Product identity is distinct from Derivative Contract identity.
+appliesTo:
+- CE-007
+- CE-008
+principleRefs:
+- PRN-002

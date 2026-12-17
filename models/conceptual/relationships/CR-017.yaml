@@ -1,0 +1,15 @@
+id: CR-017
+name: is denominated in
+inverseName: is denomination currency of
+from: CE-001
+to: CE-029
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-025
+principleRefs:
+- PRN-002
+assumptions:
+- Not every instrument has a single denomination currency.

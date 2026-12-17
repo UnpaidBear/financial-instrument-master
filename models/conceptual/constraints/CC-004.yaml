@@ -1,0 +1,12 @@
+id: CC-004
+type: AT_MOST_ONE_OF
+statement: A Source Assertion has at most one resolved subject; none when the subject is unresolved.
+appliesTo:
+- CE-027
+- CR-044
+- CR-045
+- CR-046
+- CR-047
+- CR-048
+principleRefs:
+- PRN-014

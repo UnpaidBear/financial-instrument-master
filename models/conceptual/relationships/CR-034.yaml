@@ -1,0 +1,15 @@
+id: CR-034
+name: identifies derivative product
+inverseName: is identified by
+from: CE-020
+to: CE-007
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-035
+- CON-011
+principleRefs:
+- PRN-005
+assumptions: []

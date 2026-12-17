@@ -1,0 +1,17 @@
+id: CR-051
+name: uses
+inverseName: is used by
+from: CE-031
+to: CE-021
+cardinality:
+  forward: 0..*
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-037
+- CON-034
+principleRefs:
+- PRN-006
+- PRN-007
+assumptions:
+- Patterns may also use context attributes such as MIC, currency or country.

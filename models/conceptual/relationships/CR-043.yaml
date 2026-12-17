@@ -1,0 +1,14 @@
+id: CR-043
+name: is made by
+inverseName: makes
+from: CE-027
+to: CE-028
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-049
+principleRefs:
+- PRN-014
+assumptions: []

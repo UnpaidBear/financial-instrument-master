@@ -1,0 +1,11 @@
+id: CE-022
+name: Allocation Authority
+definition: A body responsible for assigning identifiers under a scheme, played by a Party.
+glossaryRefs:
+- CON-036
+principleRefs:
+- PRN-004
+isAbstract: false
+assumptions:
+- Distinct from the data vendor distributing identifiers.
+documentationNote: Role played by a Party

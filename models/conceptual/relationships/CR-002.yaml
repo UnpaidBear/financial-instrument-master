@@ -1,0 +1,15 @@
+id: CR-002
+name: is played by
+inverseName: plays issuer role
+from: CE-012
+to: CE-013
+cardinality:
+  forward: 1..1
+  inverse: 0..1
+optionality: mandatory
+glossaryRefs:
+- CON-004
+- PGX-002
+principleRefs:
+- PRN-003
+assumptions: []

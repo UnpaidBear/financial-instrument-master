@@ -1,0 +1,15 @@
+id: CR-035
+name: identifies fund
+inverseName: is identified by
+from: CE-020
+to: CE-014
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-035
+- CON-008
+principleRefs:
+- PRN-005
+assumptions: []

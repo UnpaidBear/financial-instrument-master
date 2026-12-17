@@ -1,0 +1,6 @@
+id: CON-046
+name: System Recorded Timestamp
+definition: The time at which the enterprise recorded a fact.
+semanticDistinctions: Not a business event time. Supports reconstruction of what was known.
+section: 4
+status: Proposed

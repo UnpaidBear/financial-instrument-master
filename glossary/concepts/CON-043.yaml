@@ -1,0 +1,6 @@
+id: CON-043
+name: Instrument Succession
+definition: An explicit relationship in which one instrument replaces or continues another.
+semanticDistinctions: Relationship between two identities, not an update to one. Cardinality (1:1, 1:n, n:1) must be representable.
+section: 4
+status: Proposed

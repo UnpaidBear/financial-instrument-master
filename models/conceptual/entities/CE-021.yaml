@@ -1,0 +1,13 @@
+id: CE-021
+name: Identifier Namespace
+definition: The context within which identifier values are unique under a scheme.
+glossaryRefs:
+- CON-034
+- CON-038
+principleRefs:
+- PRN-004
+- PRN-005
+- PRN-007
+isAbstract: false
+assumptions:
+- Every scheme has at least one namespace, possibly a single global one.

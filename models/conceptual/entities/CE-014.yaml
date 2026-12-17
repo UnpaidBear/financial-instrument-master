@@ -1,0 +1,11 @@
+id: CE-014
+name: Fund
+definition: A pooled investment vehicle that issues interests to investors; its identity is distinct from that of any Fund Interest or Fund Share Class.
+glossaryRefs:
+- CON-008
+principleRefs:
+- PRN-002
+- PRN-003
+isAbstract: false
+assumptions:
+- Whether a fund is a legal entity or contractual arrangement is unresolved (AQ-003).

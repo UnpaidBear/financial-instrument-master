@@ -1,0 +1,12 @@
+id: CE-012
+name: Issuer
+definition: The role of a Party that creates and is obligated under an instrument.
+glossaryRefs:
+- CON-004
+- CON-028
+principleRefs:
+- PRN-002
+isAbstract: false
+assumptions:
+- Modelled as a role played by a Party, not a Party subtype.
+documentationNote: Role played by a Party

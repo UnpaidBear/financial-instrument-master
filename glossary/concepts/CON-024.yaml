@@ -1,0 +1,6 @@
+id: CON-024
+name: Trading Currency
+definition: The currency in which a Trading Line is quoted and traded.
+semanticDistinctions: May differ from Denomination and Settlement Currency. A currency change produces a distinct Trading Line, not a distinct instrument.
+section: 2
+status: Proposed

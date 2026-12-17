@@ -1,0 +1,6 @@
+id: CON-049
+name: Source Assertion
+definition: A statement about an instrument or identifier made by a source, retained as received.
+semanticDistinctions: Evidence, not truth. Distinct from the mastered value.
+section: 5
+status: Proposed

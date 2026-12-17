@@ -1,0 +1,6 @@
+id: CON-033
+name: Identifier Scheme
+definition: A defined system for constructing and assigning identifiers, with rules and an allocation authority.
+semanticDistinctions: May be a standard or proprietary. Standard or scheme membership does not imply uniqueness beyond its own rules.
+section: 3
+status: Proposed

@@ -1,0 +1,6 @@
+id: CON-003
+name: Security Issue
+definition: A specific issuance event or tranche by which an issuer creates securities with defined terms.
+semanticDistinctions: Distinct from the Security (the resulting class) and from Issuer. Multiple issues may share terms yet differ in identity.
+section: 1
+status: Proposed

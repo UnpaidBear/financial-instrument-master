@@ -1,0 +1,17 @@
+id: CM-FIM
+name: Enterprise Financial Instrument Conceptual Model
+version: 0.1.0
+status: Proposed
+layer: conceptual
+note: Generated consolidated representation from the authoritative granular YAML sources. Proposed model pending validation; no standards compliance is claimed. Synthetic and technology-neutral.
+idConventions:
+  entity: CE-nnn
+  relationship: CR-nnn
+  generalisation: CG-nnn
+  constraint: CC-nnn
+  traceability: TR-nnn
+  glossaryConcept: CON-nnn (glossary/business-glossary.md)
+  proposedGlossaryExtension: PGX-nnn (proposed extension in glossary/extensions; included in generated JSON)
+  principle: PRN-nnn (architecture/principles.md)
+  decision: ADR-nnn (decisions/decision-register.md)
+cardinalityFormat: min..max where max is a positive integer or *; forward = number of 'to' instances per 'from' instance; inverse = number of 'from' instances per 'to' instance

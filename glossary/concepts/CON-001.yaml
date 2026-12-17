@@ -1,0 +1,6 @@
+id: CON-001
+name: Financial Instrument
+definition: A contract or claim with defined economic rights that can be held, traded or referenced for financial purposes.
+semanticDistinctions: Supertype in this vocabulary. Not all instruments are securities. Distinct from Listing and Trading Line.
+section: 1
+status: Proposed

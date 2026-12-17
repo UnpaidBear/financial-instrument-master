@@ -1,0 +1,10 @@
+id: CE-017
+name: Listing
+definition: The admission of an instrument to a trading venue or segment under that venue's rules.
+glossaryRefs:
+- CON-020
+principleRefs:
+- PRN-002
+isAbstract: false
+assumptions:
+- Listing identity is distinct from instrument identity and trading line identity.

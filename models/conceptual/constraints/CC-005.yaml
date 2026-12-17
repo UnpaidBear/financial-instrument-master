@@ -1,0 +1,9 @@
+id: CC-005
+type: RULE
+statement: An Instrument Relationship has distinct source and target instruments.
+appliesTo:
+- CE-023
+- CR-036
+- CR-037
+principleRefs:
+- PRN-013

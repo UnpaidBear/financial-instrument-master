@@ -1,0 +1,13 @@
+id: CE-020
+name: Identifier Assignment
+definition: The association of an identifier value, within a namespace, with a target for a period and with a source.
+glossaryRefs:
+- CON-032
+- CON-035
+principleRefs:
+- PRN-004
+- PRN-005
+- PRN-016
+isAbstract: false
+assumptions:
+- Exactly one target per assignment; target kinds vary by namespace.

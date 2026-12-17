@@ -1,0 +1,8 @@
+id: CC-002
+type: OPTIONALITY
+statement: A Trading Line need not be under a Listing.
+appliesTo:
+- CE-018
+- CR-015
+principleRefs:
+- PRN-002

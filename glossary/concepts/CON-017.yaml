@@ -1,0 +1,6 @@
+id: CON-017
+name: Exchange
+definition: An organisation operating one or more markets for trading instruments.
+semanticDistinctions: Organisation-level concept. Distinct from Trading Venue and Market Segment.
+section: 2
+status: Proposed

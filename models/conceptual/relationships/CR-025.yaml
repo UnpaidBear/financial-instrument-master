@@ -1,0 +1,16 @@
+id: CR-025
+name: is allocated by
+inverseName: allocates
+from: CE-019
+to: CE-022
+cardinality:
+  forward: 1..*
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-033
+- CON-036
+principleRefs:
+- PRN-004
+assumptions:
+- Some schemes, such as venue tickers, may have several authorities.

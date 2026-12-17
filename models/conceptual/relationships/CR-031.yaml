@@ -1,0 +1,14 @@
+id: CR-031
+name: identifies party
+inverseName: is identified by
+from: CE-020
+to: CE-013
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-035
+principleRefs:
+- PRN-005
+assumptions: []

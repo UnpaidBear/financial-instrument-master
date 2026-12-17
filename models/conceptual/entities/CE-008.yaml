@@ -1,0 +1,11 @@
+id: CE-008
+name: Derivative Contract
+definition: A specific derivative with defined terms, as a bilateral contract or standardised series, with its own instrument identity.
+glossaryRefs:
+- CON-012
+principleRefs:
+- PRN-002
+- PRN-010
+isAbstract: false
+assumptions:
+- Product identity and contract identity are distinct.

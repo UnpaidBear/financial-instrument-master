@@ -1,0 +1,15 @@
+id: CE-031
+name: Identification Pattern
+definition: A declared single identifier or combination of identifier namespaces and context attributes used to identify a target, with a stated resolution target and uniqueness status.
+glossaryRefs:
+- CON-037
+- CON-038
+- CON-039
+principleRefs:
+- PRN-005
+- PRN-006
+- PRN-007
+isAbstract: false
+assumptions:
+- No pattern is assumed unique.
+documentationNote: Added to declare patterns without assuming uniqueness

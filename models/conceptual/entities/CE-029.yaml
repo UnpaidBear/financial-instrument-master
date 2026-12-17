@@ -1,0 +1,14 @@
+id: CE-029
+name: Currency
+definition: A unit of money that can play denomination, trading, settlement, coupon or fund base currency roles.
+glossaryRefs:
+- PGX-007
+- CON-024
+- CON-025
+- CON-026
+principleRefs:
+- PRN-002
+isAbstract: false
+assumptions:
+- Currency roles are modelled as separate relationships.
+documentationNote: Added to model currency roles

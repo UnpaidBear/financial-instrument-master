@@ -1,0 +1,6 @@
+id: CON-048
+name: Bitemporal History
+definition: A record of facts across both business effective time and system recorded time.
+semanticDistinctions: Enables corrections without erasing prior knowledge.
+section: 4
+status: Proposed

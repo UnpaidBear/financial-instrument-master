@@ -1,0 +1,4 @@
+id: PGX-010
+name: Derivative Terms (Option, Future, Swap)
+definition: Contract-kind-specific terms of a derivative contract; introduced at logical level by composition.
+status: Proposed

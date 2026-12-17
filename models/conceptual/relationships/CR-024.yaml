@@ -1,0 +1,17 @@
+id: CR-024
+name: has country of risk
+inverseName: is country of risk of
+from: CE-001
+to: CE-030
+cardinality:
+  forward: 0..*
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-030
+- CON-054
+principleRefs:
+- PRN-014
+- PRN-012
+assumptions:
+- Country of risk is an assessment with methodology and provenance, not an intrinsic attribute.

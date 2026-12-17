@@ -1,0 +1,16 @@
+id: CR-038
+name: is caused by
+inverseName: gives rise to
+from: CE-023
+to: CE-026
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-042
+- CON-043
+principleRefs:
+- PRN-013
+assumptions:
+- Relationships may exist without a corporate action.

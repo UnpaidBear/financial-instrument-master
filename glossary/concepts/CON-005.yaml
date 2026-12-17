@@ -1,0 +1,6 @@
+id: CON-005
+name: Equity Instrument
+definition: A security representing an ownership interest in an issuer.
+semanticDistinctions: Subtype of Security. Rights are defined per Share Class.
+section: 1
+status: Proposed

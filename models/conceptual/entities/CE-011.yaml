@@ -1,0 +1,13 @@
+id: CE-011
+name: Depositary Receipt
+definition: A security representing ownership of underlying securities held by a depositary; a distinct instrument from its underlying.
+glossaryRefs:
+- CON-013
+- CON-014
+principleRefs:
+- PRN-010
+- PRN-013
+isAbstract: false
+assumptions:
+- The underlying link uses Instrument Relationship.
+documentationNote: Underlying via Instrument Relationship

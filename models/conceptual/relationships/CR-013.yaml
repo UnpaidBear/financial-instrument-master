@@ -1,0 +1,15 @@
+id: CR-013
+name: trades on
+inverseName: hosts trading lines
+from: CE-018
+to: CE-015
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-021
+- CON-018
+principleRefs:
+- PRN-002
+assumptions: []

@@ -1,0 +1,6 @@
+id: CON-045
+name: Business Effective Date
+definition: The date or time from which a fact is true in the real world.
+semanticDistinctions: Distinct from System Recorded Timestamp.
+section: 4
+status: Proposed

@@ -1,0 +1,10 @@
+id: CE-019
+name: Identifier Scheme
+definition: A defined system for constructing and assigning identifiers with rules and allocation authorities.
+glossaryRefs:
+- CON-033
+principleRefs:
+- PRN-004
+isAbstract: false
+assumptions:
+- Schemes may be standardised, open or proprietary.

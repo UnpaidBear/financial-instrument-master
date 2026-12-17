@@ -1,0 +1,12 @@
+id: CC-010
+type: IDENTITY_SEPARATION
+statement: Operating MIC and segment MIC are identifier assignments in separate namespaces targeting venues and segments respectively; no one-to-one mapping between MIC and exchange is assumed.
+appliesTo:
+- CE-015
+- CE-016
+- CE-020
+- CR-032
+- CR-033
+principleRefs:
+- PRN-004
+- PRN-007

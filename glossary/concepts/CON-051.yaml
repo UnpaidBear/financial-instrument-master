@@ -1,0 +1,6 @@
+id: CON-051
+name: Match and Merge
+definition: Determining that assertions refer to the same entity and combining them.
+semanticDistinctions: Merge must be reversible or auditable; distinct from Identity Resolution of a presented identifier.
+section: 5
+status: Proposed

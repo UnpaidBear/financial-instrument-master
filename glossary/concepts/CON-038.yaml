@@ -1,0 +1,6 @@
+id: CON-038
+name: Resolution Target
+definition: The kind and granularity of thing an identifier or pattern resolves to (instrument, share class, listing, trading line, etc.).
+semanticDistinctions: Must be explicit. An identifier may resolve to different targets in different schemes.
+section: 3
+status: Proposed

@@ -1,0 +1,4 @@
+id: PGX-004
+name: Instrument Relationship
+definition: A typed, directed relationship between two instruments (for example succession, replacement, underlying).
+status: Proposed

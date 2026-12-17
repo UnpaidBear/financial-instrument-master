@@ -1,0 +1,6 @@
+id: CON-025
+name: Denomination Currency
+definition: The currency in which an instrument's nominal value or rights are expressed.
+semanticDistinctions: Property of instrument terms. May differ from Trading Currency.
+section: 2
+status: Proposed

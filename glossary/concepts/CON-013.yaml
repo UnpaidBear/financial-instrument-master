@@ -1,0 +1,6 @@
+id: CON-013
+name: Depositary Receipt
+definition: An instrument representing ownership of underlying securities held by a custodian or depositary.
+semanticDistinctions: Distinct instrument from the Underlying Instrument; has its own identity and rights. Relationship to underlying is explicit.
+section: 1
+status: Proposed

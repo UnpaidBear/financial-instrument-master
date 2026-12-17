@@ -1,0 +1,6 @@
+id: CON-028
+name: Issuer Domicile
+definition: The country of legal incorporation or principal registration of the issuer.
+semanticDistinctions: Attribute of the Issuer, not the instrument.
+section: 2
+status: Proposed

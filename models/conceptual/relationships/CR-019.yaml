@@ -1,0 +1,15 @@
+id: CR-019
+name: pays coupon in
+inverseName: is coupon currency of
+from: CE-004
+to: CE-029
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-007
+principleRefs:
+- PRN-002
+assumptions:
+- Multi-currency coupon structures are deferred (AQ-021).

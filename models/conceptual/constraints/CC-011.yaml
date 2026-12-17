@@ -1,0 +1,9 @@
+id: CC-011
+type: IDENTITY_SEPARATION
+statement: Instrument, Listing and Trading Line each have their own identity; none is derived from another.
+appliesTo:
+- CE-001
+- CE-017
+- CE-018
+principleRefs:
+- PRN-002

@@ -1,0 +1,6 @@
+id: CON-008
+name: Fund
+definition: A pooled investment vehicle that issues interests to investors.
+semanticDistinctions: Distinct from its share classes and from its manager. A fund may be a legal entity or a contractual arrangement; the distinction is unresolved.
+section: 1
+status: Proposed

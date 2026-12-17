@@ -1,0 +1,6 @@
+id: CON-041
+name: Source Instrument Identity
+definition: The identity of an instrument as asserted by a particular source, in the source's own terms.
+semanticDistinctions: Input evidence to resolution. Not equal to Enterprise Instrument Identity.
+section: 3
+status: Proposed

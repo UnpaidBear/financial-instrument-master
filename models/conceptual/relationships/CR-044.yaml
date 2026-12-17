@@ -1,0 +1,15 @@
+id: CR-044
+name: is about instrument
+inverseName: is subject of assertion
+from: CE-027
+to: CE-001
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-049
+principleRefs:
+- PRN-014
+assumptions:
+- At most one subject among CR-044 to CR-048 (CC-004).

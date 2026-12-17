@@ -1,0 +1,15 @@
+id: CC-003
+type: EXACTLY_ONE_OF
+statement: An Identifier Assignment targets exactly one of instrument, listing, trading line, party, venue, segment, derivative product or fund.
+appliesTo:
+- CE-020
+- CR-028
+- CR-029
+- CR-030
+- CR-031
+- CR-032
+- CR-033
+- CR-034
+- CR-035
+principleRefs:
+- PRN-005

@@ -1,0 +1,16 @@
+id: CR-009
+name: is listing of
+inverseName: is listed through
+from: CE-017
+to: CE-001
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-020
+- CON-001
+principleRefs:
+- PRN-002
+assumptions:
+- An instrument need not have a listing.

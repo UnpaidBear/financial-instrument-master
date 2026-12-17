@@ -1,0 +1,6 @@
+id: CON-004
+name: Issuer
+definition: An organisation that creates and is obligated under a security or other instrument.
+semanticDistinctions: Distinct from Fund manager, listing venue and Underlying Instrument reference entity. Issuer identity is separate from instrument identity.
+section: 1
+status: Proposed

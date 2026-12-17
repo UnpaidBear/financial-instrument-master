@@ -1,0 +1,15 @@
+id: CG-005
+name: Derivative specialisation
+parent: CE-006
+children:
+- CE-008
+discriminator: contract level
+disjointness: disjoint
+completeness: incomplete
+glossaryRefs:
+- CON-010
+- CON-012
+principleRefs:
+- PRN-010
+assumptions:
+- Derivative Product is not a subtype of Derivative or Financial Instrument.

@@ -1,0 +1,11 @@
+id: CE-024
+name: Instrument Classification
+definition: An assignment of an instrument to a category in a Classification Scheme.
+glossaryRefs:
+- PGX-005
+principleRefs:
+- PRN-009
+- PRN-010
+isAbstract: false
+assumptions:
+- Classification is separate from structural subtyping (ADR-005).

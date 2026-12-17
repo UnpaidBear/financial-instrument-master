@@ -1,0 +1,19 @@
+id: CG-002
+name: Security kinds
+parent: CE-002
+children:
+- CE-003
+- CE-004
+- CE-011
+discriminator: security kind
+disjointness: overlapping
+completeness: incomplete
+glossaryRefs:
+- CON-002
+- CON-005
+- CON-007
+- CON-013
+principleRefs:
+- PRN-010
+assumptions:
+- Hybrid instruments such as convertibles may span kinds (AQ-015).

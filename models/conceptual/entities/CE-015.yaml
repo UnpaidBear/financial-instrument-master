@@ -1,0 +1,13 @@
+id: CE-015
+name: Trading Venue
+definition: A facility or system where trading takes place; includes exchanges.
+glossaryRefs:
+- CON-017
+- CON-018
+- CON-022
+principleRefs:
+- PRN-002
+- PRN-004
+isAbstract: false
+assumptions:
+- Operating MICs are identifier assignments under a MIC namespace targeting a venue; no universal one-to-one mapping between MIC and exchange is assumed (AQ-007).

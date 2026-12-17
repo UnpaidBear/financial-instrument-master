@@ -1,0 +1,12 @@
+id: CE-007
+name: Derivative Product
+definition: A standardised definition or template of a derivative type from which contracts are created. It is not itself a financial instrument.
+glossaryRefs:
+- CON-011
+principleRefs:
+- PRN-002
+- PRN-010
+isAbstract: false
+assumptions:
+- 'Glossary CON-010 calls Derivative an umbrella for product and contract; this model refines it: only contracts are instruments (AQ-011).'
+documentationNote: Not an instrument

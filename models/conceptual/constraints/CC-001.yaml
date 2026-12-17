@@ -1,0 +1,10 @@
+id: CC-001
+type: OPTIONALITY
+statement: A Financial Instrument need not have an Issuer, Listing or Trading Line, and need not be a Security.
+appliesTo:
+- CE-001
+- CR-001
+- CR-009
+- CR-012
+principleRefs:
+- PRN-002

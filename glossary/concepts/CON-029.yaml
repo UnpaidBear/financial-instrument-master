@@ -1,0 +1,6 @@
+id: CON-029
+name: Market Country
+definition: The country in which a venue or market operates.
+semanticDistinctions: Attribute of the venue or segment; may differ from Country of Issue.
+section: 2
+status: Proposed

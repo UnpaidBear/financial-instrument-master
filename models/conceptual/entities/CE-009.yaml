@@ -1,0 +1,11 @@
+id: CE-009
+name: Share Class
+definition: Class-level specialisation of an Equity Instrument having a common set of economic rights for one issuer.
+glossaryRefs:
+- CON-006
+principleRefs:
+- PRN-010
+isAbstract: false
+assumptions:
+- Modelled as a specialisation of Equity Instrument rather than a separate non-instrument (AQ-012).
+documentationNote: Specialisation of Equity Instrument

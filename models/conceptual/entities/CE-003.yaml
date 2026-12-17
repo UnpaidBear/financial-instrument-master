@@ -1,0 +1,9 @@
+id: CE-003
+name: Equity Instrument
+definition: A security representing an ownership interest in an issuer.
+glossaryRefs:
+- CON-005
+principleRefs:
+- PRN-010
+isAbstract: false
+assumptions: []

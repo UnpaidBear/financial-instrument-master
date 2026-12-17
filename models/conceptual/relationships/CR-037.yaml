@@ -1,0 +1,14 @@
+id: CR-037
+name: has target instrument
+inverseName: is target in
+from: CE-023
+to: CE-001
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-043
+principleRefs:
+- PRN-013
+assumptions: []

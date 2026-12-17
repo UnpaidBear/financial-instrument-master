@@ -1,0 +1,15 @@
+id: CR-049
+name: is provided by
+inverseName: provides
+from: CE-028
+to: CE-013
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- PGX-003
+principleRefs:
+- PRN-014
+assumptions:
+- Internal sources may have no external provider.

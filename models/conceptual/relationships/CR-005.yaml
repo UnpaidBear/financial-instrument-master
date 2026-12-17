@@ -1,0 +1,15 @@
+id: CR-005
+name: is legally represented by
+inverseName: legally represents
+from: CE-014
+to: CE-013
+cardinality:
+  forward: 0..1
+  inverse: 0..1
+optionality: optional
+glossaryRefs:
+- CON-008
+principleRefs:
+- PRN-002
+assumptions:
+- A fund may be a contractual arrangement without its own legal entity (AQ-003).

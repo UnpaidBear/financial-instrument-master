@@ -1,0 +1,6 @@
+id: CON-002
+name: Security
+definition: A financial instrument that is issued in a form capable of being transferred or traded as a class of fungible units.
+semanticDistinctions: Subtype of Financial Instrument. Legal and regulatory definitions of "security" vary by jurisdiction and are not adopted here (requires external verification).
+section: 1
+status: Proposed

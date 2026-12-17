@@ -1,0 +1,11 @@
+id: CE-028
+name: Data Source
+definition: A provider or system that supplies source assertions.
+glossaryRefs:
+- PGX-003
+principleRefs:
+- PRN-014
+- PRN-015
+- PRN-016
+isAbstract: false
+assumptions: []

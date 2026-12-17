@@ -1,0 +1,15 @@
+id: CR-027
+name: is under
+inverseName: contains assignments
+from: CE-020
+to: CE-021
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-035
+- CON-034
+principleRefs:
+- PRN-004
+assumptions: []

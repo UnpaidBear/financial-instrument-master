@@ -1,0 +1,4 @@
+id: PGX-007
+name: Currency
+definition: A unit of money that can play denomination, trading, settlement, coupon or fund base currency roles.
+status: Proposed

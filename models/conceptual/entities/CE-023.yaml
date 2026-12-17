@@ -1,0 +1,13 @@
+id: CE-023
+name: Instrument Relationship
+definition: A typed, directed relationship between two financial instruments, covering succession, replacement and underlying roles.
+glossaryRefs:
+- PGX-004
+- CON-014
+- CON-043
+principleRefs:
+- PRN-013
+- PRN-011
+isAbstract: false
+assumptions:
+- Many-to-many succession is expressed by several relationship instances (AQ-017).

@@ -1,0 +1,6 @@
+id: CON-009
+name: Fund Share Class
+definition: A category of fund interest with common rights, fees or currency denomination.
+semanticDistinctions: Distinct from Equity Share Class. Classes of one Fund share a portfolio but differ in rights or cost.
+section: 1
+status: Proposed

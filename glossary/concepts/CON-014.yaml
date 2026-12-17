@@ -1,0 +1,6 @@
+id: CON-014
+name: Underlying Instrument
+definition: An instrument or variable that another instrument references for value or delivery.
+semanticDistinctions: A role, not a type. Same instrument can be underlying for several others.
+section: 1
+status: Proposed

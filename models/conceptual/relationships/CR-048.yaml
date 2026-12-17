@@ -1,0 +1,15 @@
+id: CR-048
+name: is about trading venue
+inverseName: is subject of assertion
+from: CE-027
+to: CE-015
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-049
+principleRefs:
+- PRN-014
+assumptions:
+- Assertions about other entity kinds are deferred (AQ-022).

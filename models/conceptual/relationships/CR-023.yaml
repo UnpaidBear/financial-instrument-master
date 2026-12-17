@@ -1,0 +1,14 @@
+id: CR-023
+name: operates in market of
+inverseName: is market country of
+from: CE-015
+to: CE-030
+cardinality:
+  forward: 0..*
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-029
+principleRefs:
+- PRN-002
+assumptions: []

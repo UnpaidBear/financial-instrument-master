@@ -1,0 +1,11 @@
+id: CE-018
+name: Trading Line
+definition: A tradable, quotable representation of an instrument at a venue, in a trading currency.
+glossaryRefs:
+- CON-021
+- CON-024
+principleRefs:
+- PRN-002
+isAbstract: false
+assumptions:
+- A trading line does not require a formal listing.

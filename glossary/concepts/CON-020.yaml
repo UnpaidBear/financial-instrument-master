@@ -1,0 +1,6 @@
+id: CON-020
+name: Listing
+definition: The admission of an instrument to a trading venue or market under that venue's rules.
+semanticDistinctions: Identity of the admission, not of the instrument. Not every Trading Line requires a Listing.
+section: 2
+status: Proposed

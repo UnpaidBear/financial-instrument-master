@@ -1,0 +1,6 @@
+id: CON-026
+name: Settlement Currency
+definition: The currency in which a transaction or obligation is settled.
+semanticDistinctions: May differ from both Denomination and Trading Currency.
+section: 2
+status: Proposed

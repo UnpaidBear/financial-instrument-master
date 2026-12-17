@@ -1,0 +1,16 @@
+id: CR-032
+name: identifies trading venue
+inverseName: is identified by
+from: CE-020
+to: CE-015
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-035
+- CON-022
+principleRefs:
+- PRN-005
+assumptions:
+- Operating MIC assignments target venues; multiplicity is not constrained to one.

@@ -1,0 +1,6 @@
+id: CON-036
+name: Allocation Authority
+definition: The body responsible for assigning identifiers under a scheme.
+semanticDistinctions: Distinct from the data vendor distributing them.
+section: 3
+status: Proposed

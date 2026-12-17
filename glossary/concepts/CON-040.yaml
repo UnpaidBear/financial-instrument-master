@@ -1,0 +1,6 @@
+id: CON-040
+name: Ambiguous Identity
+definition: A condition where an identification pattern resolves to more than one plausible target, or conflicting sources disagree.
+semanticDistinctions: A modelled outcome, not an error to be suppressed.
+section: 3
+status: Proposed

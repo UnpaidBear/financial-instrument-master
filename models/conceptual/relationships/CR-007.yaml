@@ -1,0 +1,16 @@
+id: CR-007
+name: instantiates
+inverseName: is instantiated by
+from: CE-008
+to: CE-007
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-011
+- CON-012
+principleRefs:
+- PRN-002
+assumptions:
+- A contract need not reference a product.

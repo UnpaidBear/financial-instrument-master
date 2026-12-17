@@ -1,0 +1,15 @@
+id: CG-003
+name: Equity specialisation
+parent: CE-003
+children:
+- CE-009
+discriminator: class-level
+disjointness: disjoint
+completeness: incomplete
+glossaryRefs:
+- CON-005
+- CON-006
+principleRefs:
+- PRN-010
+assumptions:
+- Share Class is the class-level equity (AQ-012).

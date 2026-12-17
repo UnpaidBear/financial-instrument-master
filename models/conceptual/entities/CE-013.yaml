@@ -1,0 +1,10 @@
+id: CE-013
+name: Party
+definition: A person or organisation that can play roles such as issuer, venue operator, allocation authority or data provider.
+glossaryRefs:
+- PGX-002
+principleRefs:
+- PRN-003
+isAbstract: false
+assumptions:
+- Legal entity identification (for example LEI) is by Identifier Assignment, not intrinsic.

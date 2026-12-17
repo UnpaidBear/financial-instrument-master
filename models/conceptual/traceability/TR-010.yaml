@@ -1,0 +1,9 @@
+id: TR-010
+from: PRN-002
+to:
+- CC-001
+- CC-002
+- CC-008
+- CC-009
+- CC-011
+type: principle-realised-by

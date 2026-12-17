@@ -1,0 +1,6 @@
+id: CON-055
+name: Data Stewardship
+definition: Accountable human oversight of data definitions, quality and exception handling.
+semanticDistinctions: Governs ambiguity, conflicts and survivorship overrides.
+section: 5
+status: Proposed

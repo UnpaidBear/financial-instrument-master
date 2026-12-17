@@ -1,0 +1,17 @@
+id: CR-006
+name: is interest in
+inverseName: has interests
+from: CE-005
+to: CE-014
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- PGX-001
+- CON-008
+- CON-009
+principleRefs:
+- PRN-002
+assumptions:
+- Fund identity is distinct from fund share class identity.

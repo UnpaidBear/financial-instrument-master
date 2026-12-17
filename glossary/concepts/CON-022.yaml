@@ -1,0 +1,6 @@
+id: CON-022
+name: Operating MIC
+definition: An identifier for the entity operating a venue, as distinguished from its segments.
+semanticDistinctions: Usage of ISO 10383 terminology requires verification. Identifies an operator, not an instrument.
+section: 2
+status: Proposed

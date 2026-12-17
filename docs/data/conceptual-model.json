@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "status": "Proposed",
     "layer": "conceptual",
-    "note": "Canonical machine-readable source. Proposed model pending validation; no standards compliance is claimed. Synthetic and technology-neutral.",
+    "note": "Generated consolidated representation from the authoritative granular YAML sources. Proposed model pending validation; no standards compliance is claimed. Synthetic and technology-neutral.",
     "idConventions": {
       "entity": "CE-nnn",
       "relationship": "CR-nnn",
@@ -13,7 +13,7 @@
       "constraint": "CC-nnn",
       "traceability": "TR-nnn",
       "glossaryConcept": "CON-nnn (glossary/business-glossary.md)",
-      "proposedGlossaryExtension": "PGX-nnn (declared in this file; the glossary is not modified)",
+      "proposedGlossaryExtension": "PGX-nnn (proposed extension in glossary/extensions; included in generated JSON)",
       "principle": "PRN-nnn (architecture/principles.md)",
       "decision": "ADR-nnn (decisions/decision-register.md)"
     },

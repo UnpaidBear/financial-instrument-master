@@ -1,0 +1,15 @@
+id: CR-022
+name: is issued in
+inverseName: is country of issue of
+from: CE-001
+to: CE-030
+cardinality:
+  forward: 0..*
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-027
+principleRefs:
+- PRN-002
+assumptions:
+- Definition of country of issue varies by source.

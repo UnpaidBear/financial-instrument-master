@@ -1,0 +1,14 @@
+id: CR-039
+name: affects
+inverseName: is affected by
+from: CE-026
+to: CE-001
+cardinality:
+  forward: 1..*
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-042
+principleRefs:
+- PRN-013
+assumptions: []

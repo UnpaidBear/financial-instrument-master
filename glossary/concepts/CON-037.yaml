@@ -1,0 +1,6 @@
+id: CON-037
+name: Identification Pattern
+definition: A single identifier or combination of attributes used to identify a target (e.g. identifier plus venue plus currency).
+semanticDistinctions: Uniqueness of a composite pattern is never assumed. Must state namespace, target and context/time.
+section: 3
+status: Proposed

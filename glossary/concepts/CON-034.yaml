@@ -1,0 +1,6 @@
+id: CON-034
+name: Identifier Namespace
+definition: The context within which identifier values are unique under a scheme.
+semanticDistinctions: A scheme may have one or several namespaces (e.g. by issuer, source or jurisdiction). Unresolved for each scheme.
+section: 3
+status: Proposed

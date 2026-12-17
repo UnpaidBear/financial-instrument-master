@@ -1,0 +1,6 @@
+id: CON-023
+name: Segment MIC
+definition: An identifier for a market segment of an operating venue.
+semanticDistinctions: Related to an Operating MIC; not a venue-independent identifier.
+section: 2
+status: Proposed

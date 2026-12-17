@@ -1,0 +1,7 @@
+id: TR-002
+from: ADR-002
+to:
+- CE-001
+- CE-014
+- CE-007
+type: decision-applies-to

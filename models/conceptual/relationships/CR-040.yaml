@@ -1,0 +1,16 @@
+id: CR-040
+name: is initiated by
+inverseName: initiates
+from: CE-026
+to: CE-012
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-042
+- CON-004
+principleRefs:
+- PRN-013
+assumptions:
+- Some actions are initiated by authorities rather than issuers.

@@ -1,0 +1,14 @@
+id: CR-020
+name: has base currency
+inverseName: is base currency of
+from: CE-014
+to: CE-029
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-008
+principleRefs:
+- PRN-002
+assumptions: []

@@ -1,0 +1,16 @@
+id: CR-012
+name: represents
+inverseName: is traded through
+from: CE-018
+to: CE-001
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-021
+- CON-001
+principleRefs:
+- PRN-002
+assumptions:
+- An instrument need not have a trading line.

@@ -1,0 +1,9 @@
+id: CC-008
+type: IDENTITY_SEPARATION
+statement: Fund identity is distinct from Fund Interest and Fund Share Class identity.
+appliesTo:
+- CE-014
+- CE-005
+- CE-010
+principleRefs:
+- PRN-002

@@ -1,0 +1,9 @@
+id: CC-006
+type: RULE
+statement: Depositary Receipt and Derivative underlying links are expressed through Instrument Relationship with an underlying role, not by attribute.
+appliesTo:
+- CE-011
+- CE-006
+- CE-023
+principleRefs:
+- PRN-013

@@ -1,0 +1,9 @@
+id: CE-004
+name: Debt Instrument
+definition: A security representing a repayment obligation of an issuer.
+glossaryRefs:
+- CON-007
+principleRefs:
+- PRN-010
+isAbstract: false
+assumptions: []

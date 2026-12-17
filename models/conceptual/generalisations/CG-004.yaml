@@ -1,0 +1,14 @@
+id: CG-004
+name: Fund interest specialisation
+parent: CE-005
+children:
+- CE-010
+discriminator: class-level
+disjointness: disjoint
+completeness: incomplete
+glossaryRefs:
+- CON-009
+principleRefs:
+- PRN-010
+assumptions:
+- Fund Share Class is the investable class-level interest.

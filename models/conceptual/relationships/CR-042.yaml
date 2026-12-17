@@ -1,0 +1,16 @@
+id: CR-042
+name: is under scheme
+inverseName: contains classifications
+from: CE-024
+to: CE-025
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- PGX-005
+- PGX-006
+principleRefs:
+- PRN-009
+assumptions:
+- Category values are a logical-level structure within a scheme.

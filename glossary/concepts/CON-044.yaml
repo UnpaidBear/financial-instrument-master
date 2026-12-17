@@ -1,0 +1,6 @@
+id: CON-044
+name: Instrument Lifecycle
+definition: The sequence of states an instrument passes through from creation to termination.
+semanticDistinctions: State model is unresolved. Distinct from Listing and Trading Line status.
+section: 4
+status: Proposed

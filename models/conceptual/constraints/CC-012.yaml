@@ -1,0 +1,8 @@
+id: CC-012
+type: RULE
+statement: Country of risk is an assessment with methodology and provenance, not an intrinsic instrument attribute.
+appliesTo:
+- CR-024
+- PGX-009
+principleRefs:
+- PRN-014

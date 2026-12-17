@@ -1,0 +1,16 @@
+id: CR-050
+name: is evidenced by
+inverseName: evidences
+from: CE-020
+to: CE-027
+cardinality:
+  forward: 0..*
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-035
+- CON-049
+- CON-054
+principleRefs:
+- PRN-014
+assumptions: []

@@ -1,0 +1,6 @@
+id: CON-052
+name: Survivorship
+definition: Rules selecting which asserted value becomes the mastered value.
+semanticDistinctions: Operates per attribute. Distinct from Attribute Authority (the source preference input).
+section: 5
+status: Proposed

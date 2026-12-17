@@ -1,0 +1,6 @@
+id: CON-042
+name: Corporate Action
+definition: An event initiated by an issuer or authority that affects an instrument or holders (e.g. split, merger, conversion).
+semanticDistinctions: Not all corporate actions create a successor identity; the criteria are unresolved.
+section: 4
+status: Proposed

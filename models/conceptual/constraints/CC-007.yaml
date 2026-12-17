@@ -1,0 +1,10 @@
+id: CC-007
+type: NO_UNIQUENESS_ASSUMED
+statement: Uniqueness of identifier values or identification patterns is never assumed; it is a per-namespace or per-pattern declared status.
+appliesTo:
+- CE-020
+- CE-021
+- CE-031
+principleRefs:
+- PRN-007
+- PRN-008

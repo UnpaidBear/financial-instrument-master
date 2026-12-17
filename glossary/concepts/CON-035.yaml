@@ -1,0 +1,6 @@
+id: CON-035
+name: Identifier Assignment
+definition: The association of an identifier value with a target, with validity and source.
+semanticDistinctions: First-class concept. Assignments can be reassigned, withdrawn or conflict.
+section: 3
+status: Proposed

@@ -1,0 +1,15 @@
+id: CR-026
+name: belongs to
+inverseName: defines namespace
+from: CE-021
+to: CE-019
+cardinality:
+  forward: 1..1
+  inverse: 1..*
+optionality: mandatory
+glossaryRefs:
+- CON-034
+- CON-033
+principleRefs:
+- PRN-004
+assumptions: []

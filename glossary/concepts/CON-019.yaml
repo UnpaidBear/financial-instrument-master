@@ -1,0 +1,6 @@
+id: CON-019
+name: Market Segment
+definition: A defined subdivision of a venue (e.g. by instrument type, rules or trading mechanism).
+semanticDistinctions: Distinct from the venue; may carry its own Segment MIC.
+section: 2
+status: Proposed

@@ -1,0 +1,6 @@
+id: CON-015
+name: Fungibility
+definition: The degree to which units are interchangeable without distinction.
+semanticDistinctions: 'Applies at instrument level; identical economic rights are a necessary but possibly insufficient condition. Unresolved: effect of settlement or tax differences.'
+section: 1
+status: Proposed

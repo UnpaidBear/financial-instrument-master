@@ -1,0 +1,14 @@
+id: CR-016
+name: is quoted in
+inverseName: is trading currency of
+from: CE-018
+to: CE-029
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-024
+principleRefs:
+- PRN-002
+assumptions: []

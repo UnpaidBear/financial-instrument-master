@@ -1,0 +1,12 @@
+id: CE-005
+name: Fund Interest
+definition: A financial instrument representing an interest in a Fund.
+glossaryRefs:
+- PGX-001
+- CON-009
+principleRefs:
+- PRN-002
+- PRN-010
+isAbstract: false
+assumptions:
+- Whether a fund interest is a security is jurisdiction dependent; Fund Interest is therefore a sibling of Security with overlap permitted (AQ-018).

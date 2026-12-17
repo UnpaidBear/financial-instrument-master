@@ -1,0 +1,15 @@
+id: CR-003
+name: is played by
+inverseName: plays allocation authority role
+from: CE-022
+to: CE-013
+cardinality:
+  forward: 1..1
+  inverse: 0..1
+optionality: mandatory
+glossaryRefs:
+- CON-036
+- PGX-002
+principleRefs:
+- PRN-004
+assumptions: []

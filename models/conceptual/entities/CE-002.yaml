@@ -1,0 +1,12 @@
+id: CE-002
+name: Security
+definition: A financial instrument issued in a form capable of being transferred or traded as a class of fungible units.
+glossaryRefs:
+- CON-002
+principleRefs:
+- PRN-010
+isAbstract: true
+assumptions:
+- Legal and regulatory meaning of security varies by jurisdiction and is not adopted.
+- Security Issue (CON-003) is deferred; see AQ-013.
+documentationNote: Abstract; jurisdictional meaning not adopted

@@ -1,0 +1,16 @@
+id: CR-033
+name: identifies market segment
+inverseName: is identified by
+from: CE-020
+to: CE-016
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-035
+- CON-023
+principleRefs:
+- PRN-005
+assumptions:
+- Segment MIC assignments target segments.

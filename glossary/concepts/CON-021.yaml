@@ -1,0 +1,6 @@
+id: CON-021
+name: Trading Line
+definition: A tradable, quotable representation of an instrument at a venue/segment in a trading currency.
+semanticDistinctions: Distinct from Listing. Several lines may exist per listing and per instrument. Granularity most commonly needed for prices and orders.
+section: 2
+status: Proposed

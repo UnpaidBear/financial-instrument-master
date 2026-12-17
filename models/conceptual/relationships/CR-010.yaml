@@ -1,0 +1,15 @@
+id: CR-010
+name: is on
+inverseName: hosts listings
+from: CE-017
+to: CE-015
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-020
+- CON-018
+principleRefs:
+- PRN-002
+assumptions: []

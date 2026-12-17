@@ -1,0 +1,4 @@
+id: PGX-001
+name: Fund Interest
+definition: A financial instrument representing an investor's interest in a Fund; Fund Share Class is its class-level specialisation.
+status: Proposed

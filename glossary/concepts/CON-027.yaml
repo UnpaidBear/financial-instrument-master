@@ -1,0 +1,6 @@
+id: CON-027
+name: Country of Issue
+definition: The country under whose jurisdiction or in whose market the instrument was issued.
+semanticDistinctions: Not the same as Issuer Domicile or Market Country. Definition varies by source.
+section: 2
+status: Proposed

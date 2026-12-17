@@ -1,0 +1,6 @@
+id: CON-031
+name: Enterprise Instrument Identity
+definition: A persistent enterprise-assigned identity for a distinct financial instrument, independent of any source or external identifier.
+semanticDistinctions: Not an external Identifier. Does not change when identifiers, listings or sources change.
+section: 3
+status: Proposed

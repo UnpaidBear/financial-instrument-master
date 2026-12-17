@@ -1,0 +1,12 @@
+id: CE-016
+name: Market Segment
+definition: A defined subdivision of a Trading Venue.
+glossaryRefs:
+- CON-019
+- CON-023
+principleRefs:
+- PRN-002
+- PRN-004
+isAbstract: false
+assumptions:
+- Segment MICs are identifier assignments targeting a segment, distinct from operating MICs.

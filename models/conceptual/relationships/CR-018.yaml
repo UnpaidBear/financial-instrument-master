@@ -1,0 +1,15 @@
+id: CR-018
+name: settles in
+inverseName: is settlement currency of
+from: CE-001
+to: CE-029
+cardinality:
+  forward: 0..*
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-026
+principleRefs:
+- PRN-002
+assumptions:
+- Settlement may also be set per transaction outside this scope.

@@ -1,0 +1,6 @@
+id: CON-007
+name: Debt Instrument
+definition: A security representing a repayment obligation of an issuer, with terms such as principal, coupon and maturity.
+semanticDistinctions: Subtype of Security. Distinct per Security Issue where terms differ.
+section: 1
+status: Proposed

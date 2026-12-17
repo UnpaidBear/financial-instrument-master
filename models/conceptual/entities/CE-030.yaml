@@ -1,0 +1,15 @@
+id: CE-030
+name: Country
+definition: A country that can play issuer domicile, country of issue, market country or country of risk roles.
+glossaryRefs:
+- PGX-008
+- CON-027
+- CON-028
+- CON-029
+- CON-030
+principleRefs:
+- PRN-002
+isAbstract: false
+assumptions:
+- Country roles are modelled as separate relationships.
+documentationNote: Added to model country roles

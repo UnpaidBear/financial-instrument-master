@@ -1,0 +1,16 @@
+id: CR-004
+name: is operated by
+inverseName: operates
+from: CE-015
+to: CE-013
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-017
+- CON-018
+principleRefs:
+- PRN-002
+assumptions:
+- Operator mapping is not assumed one-to-one with MIC.

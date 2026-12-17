@@ -1,0 +1,6 @@
+id: CON-030
+name: Country of Risk
+definition: The country regarded as bearing the principal economic risk of the instrument.
+semanticDistinctions: Derived or assigned by methodology; methodology must be recorded. Not an identity attribute.
+section: 2
+status: Proposed

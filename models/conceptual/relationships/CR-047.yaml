@@ -1,0 +1,14 @@
+id: CR-047
+name: is about party
+inverseName: is subject of assertion
+from: CE-027
+to: CE-013
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-049
+principleRefs:
+- PRN-014
+assumptions: []

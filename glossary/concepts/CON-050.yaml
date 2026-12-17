@@ -1,0 +1,6 @@
+id: CON-050
+name: Golden Record
+definition: The mastered representation of an entity derived from source assertions under governed rules.
+semanticDistinctions: Derived, not original. Must remain traceable to assertions.
+section: 5
+status: Proposed

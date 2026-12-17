@@ -1,0 +1,16 @@
+id: CE-001
+name: Financial Instrument
+definition: A contract or claim with defined economic rights that can be held, traded or referenced; carries a persistent enterprise identity.
+glossaryRefs:
+- CON-001
+- CON-016
+- CON-031
+principleRefs:
+- PRN-002
+- PRN-003
+- PRN-011
+isAbstract: false
+assumptions:
+- Not every instrument is a security.
+- Not every instrument has an issuer, listing or trading line.
+documentationNote: Persistent enterprise identity

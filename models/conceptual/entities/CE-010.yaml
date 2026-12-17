@@ -1,0 +1,12 @@
+id: CE-010
+name: Fund Share Class
+definition: Class-level specialisation of a Fund Interest having common rights, fees or currency denomination; the investable unit, distinct from the Fund.
+glossaryRefs:
+- CON-009
+principleRefs:
+- PRN-002
+- PRN-010
+isAbstract: false
+assumptions:
+- Single-class funds may expose a Fund Interest without a Fund Share Class.
+documentationNote: Specialisation of Fund Interest

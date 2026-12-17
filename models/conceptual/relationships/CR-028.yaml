@@ -1,0 +1,15 @@
+id: CR-028
+name: identifies instrument
+inverseName: is identified by
+from: CE-020
+to: CE-001
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-035
+principleRefs:
+- PRN-005
+assumptions:
+- Exactly one of CR-028 to CR-035 applies (CC-003).

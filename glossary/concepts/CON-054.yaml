@@ -1,0 +1,6 @@
+id: CON-054
+name: Provenance
+definition: 'The origin and history of a datum: source, retrieval, transformation and decision.'
+semanticDistinctions: Applies to assertions and mastered values.
+section: 5
+status: Proposed

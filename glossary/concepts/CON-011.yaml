@@ -1,0 +1,6 @@
+id: CON-011
+name: Derivative Product
+definition: A standardised definition of a derivative type or template, from which contracts are created.
+semanticDistinctions: 'Distinct from Derivative Contract: a product is a template; a contract is a specific instance. Mapping to UPI is unverified.'
+section: 1
+status: Proposed

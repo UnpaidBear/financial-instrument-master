@@ -1,0 +1,16 @@
+id: CR-015
+name: is under
+inverseName: has trading lines
+from: CE-018
+to: CE-017
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-020
+- CON-021
+principleRefs:
+- PRN-002
+assumptions:
+- A trading line does not require a formal listing (AQ-001).

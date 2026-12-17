@@ -1,0 +1,11 @@
+id: CE-026
+name: Corporate Action
+definition: An event initiated by an issuer or authority that affects one or more instruments or their holders.
+glossaryRefs:
+- CON-042
+principleRefs:
+- PRN-013
+- PRN-012
+isAbstract: false
+assumptions:
+- Not every corporate action creates a successor instrument (AQ-002).

@@ -1,0 +1,6 @@
+id: CON-012
+name: Derivative Contract
+definition: A specific derivative with defined terms (e.g. strike, expiry) between parties or as a standardised series.
+semanticDistinctions: May or may not be a Security. May or may not be listed.
+section: 1
+status: Proposed

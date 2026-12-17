@@ -1,0 +1,10 @@
+id: CE-025
+name: Classification Scheme
+definition: A governed taxonomy used to classify instruments from a single perspective.
+glossaryRefs:
+- PGX-006
+principleRefs:
+- PRN-009
+isAbstract: false
+assumptions:
+- Perspectives include legal, economic, regulatory and investment.

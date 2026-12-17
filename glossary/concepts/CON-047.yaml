@@ -1,0 +1,6 @@
+id: CON-047
+name: Validity Period
+definition: The interval during which a fact, assignment or relationship holds.
+semanticDistinctions: Can be expressed on business time, system time or both.
+section: 4
+status: Proposed

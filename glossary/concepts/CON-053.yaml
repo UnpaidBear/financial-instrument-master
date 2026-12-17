@@ -1,0 +1,6 @@
+id: CON-053
+name: Attribute Authority
+definition: The source or party deemed most authoritative for a particular attribute.
+semanticDistinctions: Defined per attribute, not per source overall. May vary by time or context.
+section: 5
+status: Proposed

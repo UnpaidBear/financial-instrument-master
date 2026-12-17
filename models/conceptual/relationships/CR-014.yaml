@@ -1,0 +1,15 @@
+id: CR-014
+name: trades in
+inverseName: contains trading lines
+from: CE-018
+to: CE-016
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-021
+- CON-019
+principleRefs:
+- PRN-002
+assumptions: []

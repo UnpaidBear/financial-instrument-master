@@ -1,0 +1,14 @@
+id: CR-041
+name: classifies
+inverseName: is classified by
+from: CE-024
+to: CE-001
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- PGX-005
+principleRefs:
+- PRN-009
+assumptions: []

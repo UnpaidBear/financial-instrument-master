@@ -1,0 +1,11 @@
+id: CE-027
+name: Source Assertion
+definition: A statement about an entity or identifier made by a data source, retained as received with provenance.
+glossaryRefs:
+- CON-049
+- CON-054
+principleRefs:
+- PRN-014
+isAbstract: false
+assumptions:
+- The subject may be unresolved at receipt.

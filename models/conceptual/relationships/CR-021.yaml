@@ -1,0 +1,16 @@
+id: CR-021
+name: is domiciled in
+inverseName: is domicile of
+from: CE-012
+to: CE-030
+cardinality:
+  forward: 0..1
+  inverse: 0..*
+optionality: optional
+glossaryRefs:
+- CON-028
+principleRefs:
+- PRN-011
+- PRN-012
+assumptions:
+- Domicile can change over time.

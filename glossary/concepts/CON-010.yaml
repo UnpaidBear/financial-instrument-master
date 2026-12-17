@@ -1,0 +1,6 @@
+id: CON-010
+name: Derivative
+definition: A financial instrument whose value depends on one or more Underlying Instruments or reference variables.
+semanticDistinctions: Umbrella for Derivative Product and Derivative Contract.
+section: 1
+status: Proposed

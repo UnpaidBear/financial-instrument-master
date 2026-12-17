@@ -1,0 +1,11 @@
+id: CE-006
+name: Derivative
+definition: A financial instrument whose value depends on one or more underlying instruments or reference variables.
+glossaryRefs:
+- CON-010
+principleRefs:
+- PRN-010
+isAbstract: true
+assumptions:
+- A derivative may or may not be a security.
+documentationNote: Abstract

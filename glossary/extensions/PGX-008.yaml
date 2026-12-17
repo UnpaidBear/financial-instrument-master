@@ -1,0 +1,4 @@
+id: PGX-008
+name: Country
+definition: A country that can play issuer domicile, country of issue, market country or country of risk roles.
+status: Proposed

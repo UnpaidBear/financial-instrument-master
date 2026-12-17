@@ -1,0 +1,6 @@
+id: CON-032
+name: Identifier
+definition: A value assigned under a scheme that is intended to refer to a target.
+semanticDistinctions: Value alone is insufficient; scheme, namespace and target granularity are required for meaning.
+section: 3
+status: Proposed

@@ -1,0 +1,15 @@
+id: CR-008
+name: is segment of
+inverseName: has segments
+from: CE-016
+to: CE-015
+cardinality:
+  forward: 1..1
+  inverse: 0..*
+optionality: mandatory
+glossaryRefs:
+- CON-019
+principleRefs:
+- PRN-002
+assumptions:
+- A segment belongs to exactly one venue.
